@@ -14,11 +14,13 @@
 namespace py = pybind11;
 using namespace llvm;
 
-struct BindRecordRecTyImpl {
-  static std::vector<Record*> getClasses(RecordRecTy &Self) {
-    return Self.getClasses().vec();
-  }
-};
+namespace {
+
+std::vector<Record *> getClasses(RecordRecTy &Self) {
+  return Self.getClasses().vec();
+}
+
+} // namespace
 
 template<>
 void Component<py::enum_<llvm::RecTy::RecTyKind>>::define(py::enum_<llvm::RecTy::RecTyKind> &cls) {
@@ -79,7 +81,7 @@ void Component<py::class_<llvm::ListRecTy, llvm::RecTy>>::define(py::class_<llvm
 
 template<>
 void Component<py::class_<llvm::RecordRecTy, llvm::RecTy>>::define(py::class_<llvm::RecordRecTy, llvm::RecTy> &cls) {
-  cls.def("getClasses", &BindRecordRecTyImpl::getClasses)
+  cls.def("getClasses", &getClasses)
      .def("getAsString", &llvm::RecordRecTy::getAsString)
      .def("isSubClassOf", &llvm::RecordRecTy::isSubClassOf)
      .def("typeIsA", &llvm::RecordRecTy::typeIsA)
@@ -93,5 +95,4 @@ void Component<py::class_<llvm::StringRecTy, llvm::RecTy>>::define(py::class_<ll
      .def("typeIsConvertibleTo", &llvm::StringRecTy::typeIsConvertibleTo)
     ;
 }
-
 

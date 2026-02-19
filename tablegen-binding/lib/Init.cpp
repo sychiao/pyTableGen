@@ -16,6 +16,17 @@
 namespace py = pybind11;
 using namespace llvm;
 
+namespace {
+
+std::string getValue(StringInit &Self) { return Self.getValue().str(); }
+
+std::string getAsString(StringInit &Self) { return Self.getAsString(); }
+
+std::string getAsUnquotedString(StringInit &Self) {
+  return Self.getAsUnquotedString();
+}
+
+} // namespace
 
 TypedInit* casInit2TypedInit(Init* init) {
   return llvm::dyn_cast<TypedInit, Init>(init);
@@ -152,25 +163,11 @@ void Component<py::class_<llvm::TernOpInit, llvm::OpInit>>::define(py::class_<ll
   cls.def("getMHS", &llvm::TernOpInit::getMHS, py::return_value_policy::reference);
 }
 
-struct BindStringInitImpl {
-  static std::string getValue(StringInit &Self) {
-    return Self.getValue().str();
-  }
-
-  static std::string getAsString(StringInit &Self) {
-    return Self.getAsString();
-  }
-
-  static std::string getAsUnquotedString(StringInit &Self) {
-    return Self.getAsUnquotedString();
-  }
-};
-
 template<>
 void Component<py::class_<llvm::StringInit, llvm::TypedInit>>::define(py::class_<llvm::StringInit, llvm::TypedInit> &cls) {
-    cls.def("getValue", &BindStringInitImpl::getValue)
-      .def("getAsString", &BindStringInitImpl::getAsString)
-      .def("getAsUnquotedString", &BindStringInitImpl::getAsUnquotedString)
+    cls.def("getValue", &getValue)
+      .def("getAsString", &getAsString)
+      .def("getAsUnquotedString", &getAsUnquotedString)
       .def("isConcrete", &llvm::StringInit::isConcrete)
       .def("getFormat", &llvm::StringInit::getFormat)
     ;

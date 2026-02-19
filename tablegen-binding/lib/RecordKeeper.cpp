@@ -16,37 +16,45 @@
 namespace py = pybind11;
 using namespace llvm;
 
-struct RecordKeeper_Impl {
-  static std::map<std::string, Record*, std::less<>> getClasses(llvm::RecordKeeper &Self) {
-    std::map<std::string, Record*, std::less<>> ret;
-    for (const auto& kv : Self.getClasses()) {
-          ret[kv.first] = kv.second.get();
-    }
-    return ret;
-  }
+namespace {
 
-  static std::map<std::string, Record*, std::less<>> getDefs(llvm::RecordKeeper &Self) {
-    std::map<std::string, Record*, std::less<>> ret;
-    for (const auto& kv : Self.getDefs()) {
-          ret[kv.first] = kv.second.get();
-    }
-    return ret;
-  }
+std::vector<Record *> getAllDerivedDefinitions(RecordKeeper &Self,
+                                               std::vector<std::string> &ClassNames);
 
-  static std::vector<Record*> getAllDerivedDefinitions(RecordKeeper &Self, py::args args) {
-        auto clsnames = args.cast<std::vector<std::string>>();
-        return RecordKeeper_Impl::getAllDerivedDefinitions(Self, clsnames);
-  }
+std::map<std::string, Record *, std::less<>>
+getClasses(llvm::RecordKeeper &Self) {
+  std::map<std::string, Record *, std::less<>> Ret;
+  for (const auto &KV : Self.getClasses())
+    Ret[KV.first] = KV.second.get();
+  return Ret;
+}
 
-  static std::vector<Record*> getAllDerivedDefinitions(RecordKeeper &Self, std::string clsname) {
-        return Self.getAllDerivedDefinitions(clsname);
-  }
+std::map<std::string, Record *, std::less<>> getDefs(llvm::RecordKeeper &Self) {
+  std::map<std::string, Record *, std::less<>> Ret;
+  for (const auto &KV : Self.getDefs())
+    Ret[KV.first] = KV.second.get();
+  return Ret;
+}
 
-  static std::vector<Record*> getAllDerivedDefinitions(RecordKeeper &Self, std::vector<std::string> &clsnames) {
-        auto castVec = std::vector<StringRef>(clsnames.begin(), clsnames.end());
-        return Self.getAllDerivedDefinitions(	ArrayRef<StringRef>(castVec.data(), castVec.size()));
-  }
-};
+std::vector<Record *> getAllDerivedDefinitions(RecordKeeper &Self, py::args Args) {
+  auto ClassNames = Args.cast<std::vector<std::string>>();
+  return getAllDerivedDefinitions(Self, ClassNames);
+}
+
+std::vector<Record *> getAllDerivedDefinitions(RecordKeeper &Self,
+                                               std::string ClassName) {
+  return Self.getAllDerivedDefinitions(ClassName);
+}
+
+std::vector<Record *>
+getAllDerivedDefinitions(RecordKeeper &Self,
+                         std::vector<std::string> &ClassNames) {
+  auto CastVec = std::vector<StringRef>(ClassNames.begin(), ClassNames.end());
+  return Self.getAllDerivedDefinitions(
+      ArrayRef<StringRef>(CastVec.data(), CastVec.size()));
+}
+
+} // namespace
 
 template<>
 void Component<py::class_<llvm::RecordKeeper>>::define(py::class_<llvm::RecordKeeper> &cls) {
@@ -54,22 +62,22 @@ void Component<py::class_<llvm::RecordKeeper>>::define(py::class_<llvm::RecordKe
       .def("getInputFilename", [](llvm::RecordKeeper &Self) {
             return Self.getInputFilename();
         }, py::return_value_policy::reference)
-      .def("getClasses", &RecordKeeper_Impl::getClasses, py::return_value_policy::reference)
+      .def("getClasses", &getClasses, py::return_value_policy::reference)
       .def("getClass", [](llvm::RecordKeeper &Self, std::string clsname) {
             return Self.getClass(clsname);
         }, py::return_value_policy::reference)
-      .def("getDefs", *RecordKeeper_Impl::getDefs, py::return_value_policy::reference)
+      .def("getDefs", &getDefs, py::return_value_policy::reference)
       .def("getDef", [](llvm::RecordKeeper &Self, std::string clsname){
             return Self.getDef(clsname);
         }, py::return_value_policy::reference)
       .def("getAllDerivedDefinitions",
-        py::overload_cast<llvm::RecordKeeper&, std::string> (&RecordKeeper_Impl::getAllDerivedDefinitions),
+        py::overload_cast<llvm::RecordKeeper&, std::string> (&getAllDerivedDefinitions),
         py::return_value_policy::reference)
       .def("getAllDerivedDefinitions",
-        py::overload_cast<llvm::RecordKeeper&, std::vector<std::string>&> (&RecordKeeper_Impl::getAllDerivedDefinitions),
+        py::overload_cast<llvm::RecordKeeper&, std::vector<std::string>&> (&getAllDerivedDefinitions),
         py::return_value_policy::reference)
       .def("getAllDerivedDefinitions",
-        py::overload_cast<llvm::RecordKeeper&, py::args> (&RecordKeeper_Impl::getAllDerivedDefinitions), 
+        py::overload_cast<llvm::RecordKeeper&, py::args> (&getAllDerivedDefinitions), 
         py::return_value_policy::reference)
     ;
 }

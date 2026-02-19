@@ -8,6 +8,34 @@
 namespace py = pybind11;
 using namespace llvm;
 
+namespace {
+
+std::vector<RecordVal> getValues(Record &Self) { return Self.getValues().vec(); }
+
+std::vector<Init *> getTemplateArgs(Record &Self) {
+  return Self.getTemplateArgs().vec();
+}
+
+std::vector<SMLoc> getLoc(Record &Self) { return Self.getLoc().vec(); }
+
+std::vector<SMLoc> getForwardDeclarationLocs(Record &Self) {
+  return Self.getForwardDeclarationLocs().vec();
+}
+
+RecordVal *getValue(Record &Self, std::string Name) { return Self.getValue(Name); }
+
+Init *getValueInit(Record &Self, std::string Name) { return Self.getValueInit(Name); }
+
+bool isSubClassOf(Record &Self, Record &R) { return Self.isSubClassOf(&R); }
+
+bool isSubClassOf(Record &Self, std::string Name) { return Self.isSubClassOf(Name); }
+
+std::vector<std::pair<Record *, SMRange>> getSuperClasses(Record &Self) {
+  return Self.getSuperClasses().vec();
+}
+
+} // namespace
+
 template <>
 void Component<py::class_<llvm::SMLoc>>::define(py::class_<llvm::SMLoc> &cls) {
   cls.def("isValid", &SMLoc::isValid).def("getPointer", &SMLoc::getPointer);
@@ -37,47 +65,6 @@ void Component<py::class_<llvm::RecordVal>>::define(
       .def("isUsed", &RecordVal::isUsed);
 }
 
-struct BindRecordImpl {
-  static std::vector<RecordVal> getValues(Record &Self) {
-    return Self.getValues().vec();
-  }
-
-  static std::vector<Init *> getTemplateArgs(Record &Self) {
-    return Self.getTemplateArgs().vec();
-  }
-
-  static std::vector<SMLoc> getLoc(Record &Self) { return Self.getLoc().vec(); }
-
-  static std::vector<SMLoc> getForwardDeclarationLocs(Record &Self) {
-    return Self.getForwardDeclarationLocs().vec();
-  }
-
-  static RecordVal *getValue(Record &Self, std::string name) {
-    return Self.getValue(name);
-  }
-
-  static Init *getValueInit(Record &Self, std::string name) {
-    return Self.getValueInit(name);
-  }
-
-  static RecordVal *getValue(Record &Self, Init *name) {
-    return Self.getValue(name);
-  }
-
-  static bool isSubClassOf(Record &Self, Record &R) {
-    return Self.isSubClassOf(&R);
-  }
-
-  static bool isSubClassOf(Record &Self, std::string name) {
-    return Self.isSubClassOf(name);
-  }
-
-  static std::vector<std::pair<Record *, SMRange>>
-  getSuperClasses(Record &Self) {
-    return Self.getSuperClasses().vec();
-  }
-};
-
 template <>
 void Component<py::class_<llvm::Record>>::define(
     py::class_<llvm::Record> &cls) {
@@ -89,30 +76,29 @@ void Component<py::class_<llvm::Record>>::define(
           "getDefInit", [](Record &Self) { return Self.getDefInit(); },
           py::return_value_policy::reference)
       .def("getName", [](Record &Self) { return Self.getName().str(); })
-      .def("getValues", &BindRecordImpl::getValues)
-      .def("getLoc", *BindRecordImpl::getLoc)
-      .def("getForwardDeclarationLocs",
-           *BindRecordImpl::getForwardDeclarationLocs)
-      .def("getTemplateArgs", &BindRecordImpl::getTemplateArgs)
+      .def("getValues", &getValues)
+      .def("getLoc", &getLoc)
+      .def("getForwardDeclarationLocs", &getForwardDeclarationLocs)
+      .def("getTemplateArgs", &getTemplateArgs)
       .def("isTemplateArg", &Record::isTemplateArg)
-      .def("getSuperClasses", &BindRecordImpl::getSuperClasses)
+      .def("getSuperClasses", &getSuperClasses)
       .def("getType", &llvm::Record::getType,
            py::return_value_policy::reference)
       .def("getRecords", &llvm::Record::getRecords)
       .def("isAnonymous", &llvm::Record::isAnonymous)
-      .def("getValueInit", &BindRecordImpl::getValueInit,
+      .def("getValueInit", &getValueInit,
            py::return_value_policy::reference)
       .def("getValue",
-           py::overload_cast<Record &, std::string>(&BindRecordImpl::getValue),
+           py::overload_cast<Record &, std::string>(&getValue),
            py::return_value_policy::reference)
       .def("isValueUnset",
            [](Record &Self, std::string FieldName) {
              return Self.isValueUnset(FieldName);
            })
       .def("isSubClassOf",
-           py::overload_cast<Record &, Record &>(&BindRecordImpl::isSubClassOf))
+           py::overload_cast<Record &, Record &>(&isSubClassOf))
       .def("isSubClassOf", py::overload_cast<Record &, std::string>(
-                               &BindRecordImpl::isSubClassOf))
+                               &isSubClassOf))
       .def("getFieldLoc",
            [](Record &Self, std::string FieldName) {
              return Self.getFieldLoc(FieldName);
