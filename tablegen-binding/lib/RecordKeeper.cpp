@@ -1,17 +1,17 @@
+#include <map>
+#include <functional>
+#include <pybind11/detail/common.h>
+#include <pybind11/cast.h>
 #include <pybind11/pybind11.h>
-#include <pybind11/stl_bind.h>
-#include "llvm/Support/CommandLine.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include "llvm/Support/ToolOutputFile.h"
-#include "llvm/TableGen/Error.h"
+#include <pybind11/pytypes.h>
+#include "llvm/ADT/ArrayRef.h"
 #include "llvm/TableGen/Main.h"
 #include "llvm/TableGen/Record.h"
 
-#include "BindType.h"
 #include "BindImpl.h"
 
-#include <iostream>
+#include <vector>
+#include <string>
 
 namespace py = pybind11;
 using namespace llvm;
@@ -57,8 +57,8 @@ getAllDerivedDefinitions(RecordKeeper &Self,
 } // namespace
 
 template<>
-void Component<py::class_<llvm::RecordKeeper>>::define(py::class_<llvm::RecordKeeper> &cls) {
-    cls.def(py::init<>())
+void Component<py::class_<llvm::RecordKeeper>>::define(py::class_<llvm::RecordKeeper> &Cls) {
+    Cls.def(py::init<>())
       .def("getInputFilename", [](llvm::RecordKeeper &Self) {
             return Self.getInputFilename();
         }, py::return_value_policy::reference)

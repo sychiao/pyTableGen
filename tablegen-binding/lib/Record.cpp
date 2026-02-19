@@ -1,6 +1,11 @@
 #include "BindImpl.h"
+#include "llvm/Support/SMLoc.h"
+#include <pybind11/detail/common.h>
+#include <pybind11/cast.h>
 #include <pybind11/pybind11.h>
-#include <pybind11/stl_bind.h>
+#include <vector>
+#include <string>
+#include <utility>
 
 #include "llvm/TableGen/Record.h"
 
@@ -39,18 +44,18 @@ std::vector<std::pair<Record *, SMRange>> getSuperClasses(Record &Self) {
 } // namespace
 
 template <>
-void Component<py::class_<llvm::SMLoc>>::define(py::class_<llvm::SMLoc> &cls) {
-  cls.def("isValid", &SMLoc::isValid).def("getPointer", &SMLoc::getPointer);
+void Component<py::class_<llvm::SMLoc>>::define(py::class_<llvm::SMLoc> &Cls) {
+  Cls.def("isValid", &SMLoc::isValid).def("getPointer", &SMLoc::getPointer);
 }
 
 template <>
 void Component<py::class_<llvm::SMRange>>::define(
-    py::class_<llvm::SMRange> &cls) {}
+    py::class_<llvm::SMRange> &Cls) {}
 
 template <>
 void Component<py::class_<llvm::RecordVal>>::define(
-    py::class_<llvm::RecordVal> &recordValClass) {
-  recordValClass.def("getName",
+    py::class_<llvm::RecordVal> &RecordValClass) {
+  RecordValClass.def("getName",
                      [](RecordVal &Self) { return Self.getName().str(); })
       .def("getTypeName",
            [](RecordVal &Self) { return Self.getType()->getAsString(); })
@@ -69,8 +74,8 @@ void Component<py::class_<llvm::RecordVal>>::define(
 
 template <>
 void Component<py::class_<llvm::Record>>::define(
-    py::class_<llvm::Record> &cls) {
-  cls.def("getID", [](Record &Self) { return Self.getID(); })
+    py::class_<llvm::Record> &Cls) {
+  Cls.def("getID", [](Record &Self) { return Self.getID(); })
       .def(
           "getNameInit", [](Record &Self) { return Self.getNameInit(); },
           py::return_value_policy::reference)

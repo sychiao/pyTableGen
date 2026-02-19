@@ -1,17 +1,13 @@
+#include <pybind11/detail/common.h>
 #include <pybind11/pybind11.h>
-#include <pybind11/stl_bind.h>
 
 #include "BindImpl.h"
+#include "BindType.h"
 
-#include "llvm/Support/CommandLine.h"
-#include "llvm/Support/FileSystem.h"
-#include "llvm/Support/MemoryBuffer.h"
-#include "llvm/Support/ToolOutputFile.h"
-#include "llvm/TableGen/Error.h"
-#include "llvm/TableGen/Main.h"
+#include "llvm/Support/Casting.h"
 #include "llvm/TableGen/Record.h"
 
-#include <iostream>
+#include <string>
 
 namespace py = pybind11;
 using namespace llvm;
@@ -28,13 +24,9 @@ std::string getAsUnquotedString(StringInit &Self) {
 
 } // namespace
 
-TypedInit* casInit2TypedInit(Init* init) {
-  return llvm::dyn_cast<TypedInit, Init>(init);
-}
-
 template<>
-void Component<py::enum_<BindInit::InitKind>>::define(py::enum_<BindInit::InitKind> &kind) {
-  kind.value("IK_First",                BindInit::InitKind::IK_First)
+void Component<py::enum_<BindInit::InitKind>>::define(py::enum_<BindInit::InitKind> &Kind) {
+  Kind.value("IK_First",                BindInit::InitKind::IK_First)
       .value("IK_FirstTypedInit",       BindInit::InitKind::IK_FirstTypedInit)
       .value("IK_BitInit",              BindInit::InitKind::IK_BitInit)
       .value("IK_BitsInit",             BindInit::InitKind::IK_BitsInit)
@@ -65,14 +57,14 @@ void Component<py::enum_<BindInit::InitKind>>::define(py::enum_<BindInit::InitKi
 }
 
 template<>
-void Component<py::enum_<BindUnOpInit::UnaryOp>>::define(py::enum_<BindUnOpInit::UnaryOp> &kind) {
+void Component<py::enum_<BindUnOpInit::UnaryOp>>::define(py::enum_<BindUnOpInit::UnaryOp> &Kind) {
   /*
   TOLOWER , TOUPPER , CAST , NOT ,
   HEAD , TAIL , SIZE , EMPTY ,
   GETDAGOP , LOG2 , REPR , LISTFLATTEN ,
   INITIALIZED
   */
-  kind.value("CAST", BindUnOpInit::CAST)
+  Kind.value("CAST", BindUnOpInit::CAST)
       .value("NOT", BindUnOpInit::NOT)
       .value("HEAD", BindUnOpInit::HEAD)
       .value("TAIL", BindUnOpInit::TAIL)
@@ -82,8 +74,8 @@ void Component<py::enum_<BindUnOpInit::UnaryOp>>::define(py::enum_<BindUnOpInit:
 }
 
 template<>
-void Component<py::enum_<BindBinOpInit::BinaryOp>>::define(py::enum_<BindBinOpInit::BinaryOp> &kind) {
-  kind.value("ADD", BindBinOpInit::ADD)
+void Component<py::enum_<BindBinOpInit::BinaryOp>>::define(py::enum_<BindBinOpInit::BinaryOp> &Kind) {
+  Kind.value("ADD", BindBinOpInit::ADD)
       .value("SUB", BindBinOpInit::SUB)
       .value("MUL", BindBinOpInit::MUL)
       //.value("DIV", BindBinOpInit::DIV)
@@ -110,14 +102,14 @@ void Component<py::enum_<BindBinOpInit::BinaryOp>>::define(py::enum_<BindBinOpIn
 }
 
 template<>
-void Component<py::enum_<llvm::StringInit::StringFormat>>::define(py::enum_<llvm::StringInit::StringFormat> &cls) {
-  cls.value("SF_String", StringInit::StringFormat::SF_String)
+void Component<py::enum_<llvm::StringInit::StringFormat>>::define(py::enum_<llvm::StringInit::StringFormat> &Cls) {
+  Cls.value("SF_String", StringInit::StringFormat::SF_String)
      .value("SF_Code", StringInit::StringFormat::SF_Code);
 }
 
 template<>
-void Component<py::class_<llvm::Init>>::define(py::class_<llvm::Init> &cls) {
-    cls.def("getAsString", &llvm::Init::getAsString)
+void Component<py::class_<llvm::Init>>::define(py::class_<llvm::Init> &Cls) {
+    Cls.def("getAsString", &llvm::Init::getAsString)
       .def("isConcrete", &llvm::Init::isConcrete)
       .def("getBit", &llvm::Init::getBit)
       .def("getKind", &llvm::Init::getKind)
@@ -125,47 +117,47 @@ void Component<py::class_<llvm::Init>>::define(py::class_<llvm::Init> &cls) {
 }
 
 template<>
-void Component<py::class_<llvm::TypedInit, llvm::Init>>::define(py::class_<llvm::TypedInit, llvm::Init> &cls) {
-    cls.def_static("classof", &llvm::TypedInit::classof)
+void Component<py::class_<llvm::TypedInit, llvm::Init>>::define(py::class_<llvm::TypedInit, llvm::Init> &Cls) {
+    Cls.def_static("classof", &llvm::TypedInit::classof)
       .def("getType", &llvm::TypedInit::getType, py::return_value_policy::reference)
     ;
 }
 
 template<>
-void Component<py::class_<llvm::UnsetInit, llvm::Init>>::define(py::class_<llvm::UnsetInit, llvm::Init> &cls) {
-    cls.def("getAsString", &llvm::UnsetInit::getAsString)
+void Component<py::class_<llvm::UnsetInit, llvm::Init>>::define(py::class_<llvm::UnsetInit, llvm::Init> &Cls) {
+    Cls.def("getAsString", &llvm::UnsetInit::getAsString)
     ;
 }
 
 template<>
-void Component<py::class_<llvm::OpInit, llvm::TypedInit>>::define(py::class_<llvm::OpInit, llvm::TypedInit> &cls) {
-    cls.def("getNumOperands", &llvm::OpInit::getNumOperands);
+void Component<py::class_<llvm::OpInit, llvm::TypedInit>>::define(py::class_<llvm::OpInit, llvm::TypedInit> &Cls) {
+    Cls.def("getNumOperands", &llvm::OpInit::getNumOperands);
 }
 
 template<>
-void Component<py::class_<llvm::BinOpInit, llvm::OpInit>>::define(py::class_<llvm::BinOpInit, llvm::OpInit> &cls) {
-    cls.def("getOpcode", &llvm::BinOpInit::getOpcode);
-    cls.def("getLHS", &llvm::BinOpInit::getLHS, py::return_value_policy::reference);
-    cls.def("getRHS", &llvm::BinOpInit::getRHS, py::return_value_policy::reference);
+void Component<py::class_<llvm::BinOpInit, llvm::OpInit>>::define(py::class_<llvm::BinOpInit, llvm::OpInit> &Cls) {
+    Cls.def("getOpcode", &llvm::BinOpInit::getOpcode);
+    Cls.def("getLHS", &llvm::BinOpInit::getLHS, py::return_value_policy::reference);
+    Cls.def("getRHS", &llvm::BinOpInit::getRHS, py::return_value_policy::reference);
 }
 
 template<>
-void Component<py::class_<llvm::UnOpInit, llvm::OpInit>>::define(py::class_<llvm::UnOpInit, llvm::OpInit> &cls) {
-  cls.def("getOpcode", &llvm::UnOpInit::getOpcode);
-  cls.def("getOperand", py::overload_cast<>(&llvm::UnOpInit::getOperand, py::const_), py::return_value_policy::reference);
+void Component<py::class_<llvm::UnOpInit, llvm::OpInit>>::define(py::class_<llvm::UnOpInit, llvm::OpInit> &Cls) {
+  Cls.def("getOpcode", &llvm::UnOpInit::getOpcode);
+  Cls.def("getOperand", py::overload_cast<>(&llvm::UnOpInit::getOperand, py::const_), py::return_value_policy::reference);
 }
 
 template<>
-void Component<py::class_<llvm::TernOpInit, llvm::OpInit>>::define(py::class_<llvm::TernOpInit, llvm::OpInit> &cls) {
-  cls.def("getOpcode", &llvm::TernOpInit::getOpcode);
-  cls.def("getLHS", &llvm::TernOpInit::getLHS, py::return_value_policy::reference);
-  cls.def("getRHS", &llvm::TernOpInit::getRHS, py::return_value_policy::reference);
-  cls.def("getMHS", &llvm::TernOpInit::getMHS, py::return_value_policy::reference);
+void Component<py::class_<llvm::TernOpInit, llvm::OpInit>>::define(py::class_<llvm::TernOpInit, llvm::OpInit> &Cls) {
+  Cls.def("getOpcode", &llvm::TernOpInit::getOpcode);
+  Cls.def("getLHS", &llvm::TernOpInit::getLHS, py::return_value_policy::reference);
+  Cls.def("getRHS", &llvm::TernOpInit::getRHS, py::return_value_policy::reference);
+  Cls.def("getMHS", &llvm::TernOpInit::getMHS, py::return_value_policy::reference);
 }
 
 template<>
-void Component<py::class_<llvm::StringInit, llvm::TypedInit>>::define(py::class_<llvm::StringInit, llvm::TypedInit> &cls) {
-    cls.def("getValue", &getValue)
+void Component<py::class_<llvm::StringInit, llvm::TypedInit>>::define(py::class_<llvm::StringInit, llvm::TypedInit> &Cls) {
+    Cls.def("getValue", &getValue)
       .def("getAsString", &getAsString)
       .def("getAsUnquotedString", &getAsUnquotedString)
       .def("isConcrete", &llvm::StringInit::isConcrete)
@@ -174,8 +166,8 @@ void Component<py::class_<llvm::StringInit, llvm::TypedInit>>::define(py::class_
 }
 
 template<>
-void Component<py::class_<llvm::BitInit, llvm::TypedInit>>::define(py::class_<llvm::BitInit, llvm::TypedInit> &cls) {
-  cls.def("getValue",    &llvm::BitInit::getValue)
+void Component<py::class_<llvm::BitInit, llvm::TypedInit>>::define(py::class_<llvm::BitInit, llvm::TypedInit> &Cls) {
+  Cls.def("getValue",    &llvm::BitInit::getValue)
      .def("getBit",      &llvm::BitInit::getBit, py::return_value_policy::reference)
      .def("isConcrete",  &llvm::BitInit::isConcrete)
      .def("getAsString", &llvm::BitInit::getAsString)
@@ -183,8 +175,8 @@ void Component<py::class_<llvm::BitInit, llvm::TypedInit>>::define(py::class_<ll
 }
 
 template<>
-void Component<py::class_<llvm::BitsInit, llvm::TypedInit>>::define(py::class_<llvm::BitsInit, llvm::TypedInit> &cls){
-   cls.def("getBit",        &llvm::BitsInit::getBit, py::return_value_policy::reference)
+void Component<py::class_<llvm::BitsInit, llvm::TypedInit>>::define(py::class_<llvm::BitsInit, llvm::TypedInit> &Cls){
+   Cls.def("getBit",        &llvm::BitsInit::getBit, py::return_value_policy::reference)
       .def("isConcrete",    &llvm::BitsInit::isConcrete)
       .def("getAsString",   &llvm::BitsInit::getAsString)
       .def("getNumBits",    &llvm::BitsInit::getNumBits)
@@ -194,16 +186,16 @@ void Component<py::class_<llvm::BitsInit, llvm::TypedInit>>::define(py::class_<l
 }
 
 template<>
-void Component<py::class_<llvm::DefInit, llvm::TypedInit>>::define(py::class_<llvm::DefInit, llvm::TypedInit> &cls) {
-  cls.def("isConcrete",    &llvm::DefInit::isConcrete)
+void Component<py::class_<llvm::DefInit, llvm::TypedInit>>::define(py::class_<llvm::DefInit, llvm::TypedInit> &Cls) {
+  Cls.def("isConcrete",    &llvm::DefInit::isConcrete)
       .def("getAsString",   &llvm::DefInit::getAsString)
       .def("getDef",        &llvm::DefInit::getDef, py::return_value_policy::reference)
     ;
 }
 
 template<>
-void Component<py::class_<llvm::ListInit, llvm::TypedInit>>::define(py::class_<llvm::ListInit, llvm::TypedInit> &cls) {
-  cls.def("getElement",         &llvm::ListInit::getElement)
+void Component<py::class_<llvm::ListInit, llvm::TypedInit>>::define(py::class_<llvm::ListInit, llvm::TypedInit> &Cls) {
+  Cls.def("getElement",         &llvm::ListInit::getElement)
       .def("getElementType",     &llvm::ListInit::getElementType, py::return_value_policy::reference)
       .def("getElementAsRecord", &llvm::ListInit::getElementAsRecord, py::return_value_policy::reference)
       .def("isConcrete",         &llvm::ListInit::isConcrete)
@@ -217,8 +209,8 @@ void Component<py::class_<llvm::ListInit, llvm::TypedInit>>::define(py::class_<l
 }
 
 template<>
-void Component<py::class_<llvm::IntInit, llvm::TypedInit>>::define(py::class_<llvm::IntInit, llvm::TypedInit> &cls) {
-  cls.def("getValue",    &llvm::IntInit::getValue)
+void Component<py::class_<llvm::IntInit, llvm::TypedInit>>::define(py::class_<llvm::IntInit, llvm::TypedInit> &Cls) {
+  Cls.def("getValue",    &llvm::IntInit::getValue)
       .def("getAsString", &llvm::IntInit::getAsString)
       .def("isConcrete",  &llvm::IntInit::isConcrete)
       .def("getBit", &llvm::IntInit::getBit, py::return_value_policy::reference)
@@ -226,8 +218,8 @@ void Component<py::class_<llvm::IntInit, llvm::TypedInit>>::define(py::class_<ll
 }
 
 template<>
-void Component<py::class_<llvm::DagInit, llvm::TypedInit>>::define(py::class_<llvm::DagInit, llvm::TypedInit> &cls) {
-  cls.def("getOperator", &llvm::DagInit::getOperator, py::return_value_policy::reference)
+void Component<py::class_<llvm::DagInit, llvm::TypedInit>>::define(py::class_<llvm::DagInit, llvm::TypedInit> &Cls) {
+  Cls.def("getOperator", &llvm::DagInit::getOperator, py::return_value_policy::reference)
     .def("getName", &llvm::DagInit::getName, py::return_value_policy::reference)
     .def("getNameStr", [](DagInit &Self){return Self.getNameStr().str();})
     .def("getNumArgs", &llvm::DagInit::getNumArgs)
@@ -239,8 +231,8 @@ void Component<py::class_<llvm::DagInit, llvm::TypedInit>>::define(py::class_<ll
 }
 
 template<>
-void Component<py::class_<llvm::VarInit, llvm::TypedInit>>::define(py::class_<llvm::VarInit, llvm::TypedInit> &cls) {
-  cls.def("getName", [](VarInit &Self){return Self.getName().str();})
+void Component<py::class_<llvm::VarInit, llvm::TypedInit>>::define(py::class_<llvm::VarInit, llvm::TypedInit> &Cls) {
+  Cls.def("getName", [](VarInit &Self){return Self.getName().str();})
     .def("getNameInit", &llvm::VarInit::getNameInit, py::return_value_policy::reference)
     .def("getNameInitAsString", &llvm::VarInit::getNameInitAsString)
     .def("getAsString", &llvm::VarInit::getAsString)
@@ -248,17 +240,17 @@ void Component<py::class_<llvm::VarInit, llvm::TypedInit>>::define(py::class_<ll
 }
 
 template<>
-void Component<py::class_<llvm::VarBitInit, llvm::TypedInit>>::define(py::class_<llvm::VarBitInit, llvm::TypedInit> &cls) {
-  cls.def("getBitVar", &llvm::VarBitInit::getBitVar, py::return_value_policy::reference)
+void Component<py::class_<llvm::VarBitInit, llvm::TypedInit>>::define(py::class_<llvm::VarBitInit, llvm::TypedInit> &Cls) {
+  Cls.def("getBitVar", &llvm::VarBitInit::getBitVar, py::return_value_policy::reference)
      .def("getBitNum", &llvm::VarBitInit::getBitNum)
      .def("getAsString", &llvm::VarBitInit::getAsString)
     ;
 }
 
-void def_other_Init(py::module &m) {
+static void defOtherInit(py::module &M) {
 
     // StringInit
-    py::enum_<StringInit::StringFormat>(m, "StringFormat")
+    py::enum_<StringInit::StringFormat>(M, "StringFormat")
       .value("SF_String", StringInit::StringFormat::SF_String)
       .value("SF_Code", StringInit::StringFormat::SF_Code)
     ;
