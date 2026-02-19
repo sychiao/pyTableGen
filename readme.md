@@ -22,9 +22,15 @@ just `add_subdirectoy` to LLVM repo.
       - [ ] Support RecordKeeper
       ...
   - [ ] Support Parsing real td file in LLVM Project
-## TableGen Core
+
+Wrapper is 'get record' and DSL is about 'gen record'.
+We donot support use 'DSL' to create new class now.
+DSL context donot 'dump file' you only can do is 'dump record'
+
+## TableGen Wrapper
   - [ ] Translate object from td to native Python objects
   ...
 
 ## TableGen DSL
-    ...
+    TableGen DSL is a python syntax to 'generate' tablegen object.
+    
