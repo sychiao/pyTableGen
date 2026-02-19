@@ -1,3 +1,5 @@
+#pragma once
+
 #include <pybind11/pybind11.h>
 #include <pybind11/stl_bind.h>
 #include "llvm/Support/CommandLine.h"
@@ -10,15 +12,48 @@
 
 namespace py = pybind11;
 using namespace llvm;
+using BindBinOpInit = llvm::BinOpInit;
+using BindUnOpInit = llvm::UnOpInit;
 
-typedef std::vector<std::string> StringVector;
-typedef std::vector<llvm::Record *> RecordVector;
-typedef std::vector<llvm::RecordVal> RecordValVector;
-typedef std::vector<llvm::Init *> InitVector;
-typedef std::vector<llvm::StringInit *> StringInitVector;
-typedef std::map<std::string, llvm::Record *, std::less<>> RecordMap;
-typedef std::vector<llvm::SMLoc> SMLocVector;
-typedef std::vector<std::pair<llvm::Record *, llvm::SMRange>> SuperClassVector;
+struct BindInit {
+  enum InitKind : uint8_t {
+    IK_First,
+    IK_FirstTypedInit,
+    IK_BitInit,
+    IK_BitsInit,
+    IK_DagInit,
+    IK_DefInit,
+    IK_FieldInit,
+    IK_IntInit,
+    IK_ListInit,
+    IK_FirstOpInit,
+    IK_BinOpInit,
+    IK_TernOpInit,
+    IK_UnOpInit,
+    IK_LastOpInit,
+    IK_CondOpInit,
+    IK_FoldOpInit,
+    IK_IsAOpInit,
+    IK_ExistsOpInit,
+    IK_AnonymousNameInit,
+    IK_StringInit,
+    IK_VarInit,
+    IK_VarListElementInit,
+    IK_VarBitInit,
+    IK_VarDefInit,
+    IK_LastTypedInit,
+    IK_UnsetInit
+  };
+};
+
+using StringVector = std::vector<std::string>;
+using RecordVector = std::vector<Record*>;
+using RecordValVector = std::vector<RecordVal>;
+using InitVector = std::vector<Init*>;
+using StringInitVector = std::vector<StringInit*>;
+using RecordMap = std::map<std::string, Record*, std::less<>>;
+using SMLocVector = std::vector<SMLoc>;
+using SuperClassVector = std::vector<std::pair<Record*, SMRange>>;
 
 PYBIND11_MAKE_OPAQUE(RecordVector)
 PYBIND11_MAKE_OPAQUE(RecordValVector)

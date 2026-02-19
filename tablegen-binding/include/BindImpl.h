@@ -1,10 +1,17 @@
+#pragma once
+
 #include <pybind11/pybind11.h>
+#include "BindType.h"
 #include <memory>
 #include <utility>
 #include <vector>
 
 namespace py = pybind11;
-template <typename T> struct Component;
+
+template <typename ComponentT>
+struct Component {
+  static void define(ComponentT &) {}
+};
 
 class BindingComponent {
 public:

@@ -8,8 +8,7 @@
 #include "llvm/TableGen/Error.h"
 #include "llvm/TableGen/Main.h"
 #include "llvm/TableGen/Record.h"
-#include "BindType.h"
-#include "BindComponent.h"
+#include "BindImpl.h"
 #include <iostream>
 
 namespace py = pybind11;
@@ -21,7 +20,8 @@ struct BindRecordRecTyImpl {
   }
 };
 
-void Component<pyRecTyKindEnum >::define(pyRecTyKindEnum &cls) {
+template<>
+void Component<py::enum_<llvm::RecTy::RecTyKind>>::define(py::enum_<llvm::RecTy::RecTyKind> &cls) {
   cls.value("BitRecTyKind",    RecTy::RecTyKind::BitRecTyKind)
      .value("BitsRecTyKind",   RecTy::RecTyKind::BitsRecTyKind)
      .value("IntRecTyKind",    RecTy::RecTyKind::IntRecTyKind)
@@ -32,7 +32,8 @@ void Component<pyRecTyKindEnum >::define(pyRecTyKindEnum &cls) {
   ;
 }
 
-void Component<pyRecTyClass >::define(pyRecTyClass &cls) {
+template<>
+void Component<py::class_<llvm::RecTy>>::define(py::class_<llvm::RecTy> &cls) {
   cls.def("getRecTyKind", &llvm::RecTy::getRecTyKind)
     .def("getRecordKeeper", &llvm::RecTy::getRecordKeeper)
     .def("getAsString",  &llvm::RecTy::getAsString)
@@ -40,30 +41,35 @@ void Component<pyRecTyClass >::define(pyRecTyClass &cls) {
     .def("typeIsA", &llvm::RecTy::typeIsA);
 }
 
-void Component<pyBitRecTyClass >::define(pyBitRecTyClass &cls) {
+template<>
+void Component<py::class_<llvm::BitRecTy, llvm::RecTy>>::define(py::class_<llvm::BitRecTy, llvm::RecTy> &cls) {
   cls.def("getAsString", &llvm::BitRecTy::getAsString)
      .def("typeIsConvertibleTo", &llvm::BitRecTy::typeIsConvertibleTo)
     ;
 }
 
-void Component<pyBitsRecTyClass >::define(pyBitsRecTyClass &cls) {
+template<>
+void Component<py::class_<llvm::BitsRecTy, llvm::RecTy>>::define(py::class_<llvm::BitsRecTy, llvm::RecTy> &cls) {
   cls.def("getAsString", &llvm::BitsRecTy::getAsString)
      .def("getNumBits", &llvm::BitsRecTy::getNumBits)
      .def("typeIsConvertibleTo", &llvm::BitsRecTy::typeIsConvertibleTo)
     ;
 }
 
-void Component<pyDagRecTyClass >::define(pyDagRecTyClass &cls) {
+template<>
+void Component<py::class_<llvm::DagRecTy, llvm::RecTy>>::define(py::class_<llvm::DagRecTy, llvm::RecTy> &cls) {
   cls.def("getAsString", &llvm::DagRecTy::getAsString);
 }
 
-void Component<pyIntRecTyClass >::define(pyIntRecTyClass &cls) {
+template<>
+void Component<py::class_<llvm::IntRecTy, llvm::RecTy>>::define(py::class_<llvm::IntRecTy, llvm::RecTy> &cls) {
   cls.def("getAsString", &llvm::IntRecTy::getAsString)
      .def("typeIsConvertibleTo", &llvm::IntRecTy::typeIsConvertibleTo)
     ;
 }
 
-void Component<pyListRecTyClass >::define(pyListRecTyClass &cls) {
+template<>
+void Component<py::class_<llvm::ListRecTy, llvm::RecTy>>::define(py::class_<llvm::ListRecTy, llvm::RecTy> &cls) {
   cls.def("getAsString", &llvm::ListRecTy::getAsString)
      .def("getElementType", &llvm::ListRecTy::getElementType, py::return_value_policy::reference)
      .def("typeIsA",  &llvm::ListRecTy::typeIsA)
@@ -71,7 +77,8 @@ void Component<pyListRecTyClass >::define(pyListRecTyClass &cls) {
     ;
 }
 
-void Component<pyRecordRecTyClass >::define(pyRecordRecTyClass &cls) {
+template<>
+void Component<py::class_<llvm::RecordRecTy, llvm::RecTy>>::define(py::class_<llvm::RecordRecTy, llvm::RecTy> &cls) {
   cls.def("getClasses", &BindRecordRecTyImpl::getClasses)
      .def("getAsString", &llvm::RecordRecTy::getAsString)
      .def("isSubClassOf", &llvm::RecordRecTy::isSubClassOf)
@@ -80,7 +87,8 @@ void Component<pyRecordRecTyClass >::define(pyRecordRecTyClass &cls) {
     ;
 }
 
-void Component<pyStringRecTyClass >::define(pyStringRecTyClass &cls) {
+template<>
+void Component<py::class_<llvm::StringRecTy, llvm::RecTy>>::define(py::class_<llvm::StringRecTy, llvm::RecTy> &cls) {
   cls.def("getAsString", &llvm::StringRecTy::getAsString)
      .def("typeIsConvertibleTo", &llvm::StringRecTy::typeIsConvertibleTo)
     ;

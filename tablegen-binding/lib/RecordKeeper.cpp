@@ -9,7 +9,7 @@
 #include "llvm/TableGen/Record.h"
 
 #include "BindType.h"
-#include "BindComponent.h"
+#include "BindImpl.h"
 
 #include <iostream>
 
@@ -48,7 +48,8 @@ struct RecordKeeper_Impl {
   }
 };
 
-void Component<pyRecordKeeperClass >::define(pyRecordKeeperClass &cls) {
+template<>
+void Component<py::class_<llvm::RecordKeeper>>::define(py::class_<llvm::RecordKeeper> &cls) {
     cls.def(py::init<>())
       .def("getInputFilename", [](llvm::RecordKeeper &Self) {
             return Self.getInputFilename();
