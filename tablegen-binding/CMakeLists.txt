@@ -38,6 +38,7 @@ pybind11_add_module(tablegen
     lib/Record.cpp
     lib/BindType.cpp
     lib/RecTy.cpp
+    lib/SetTheory.cpp
 )
 
 message(STATUS "install tablegen binding to ${CMAKE_BINARY_DIR}/pyTableGen/src/tablegen")

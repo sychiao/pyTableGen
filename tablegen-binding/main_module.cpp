@@ -1,23 +1,16 @@
 #include "BindImpl.h"
+#include "BindSetTheory.h"
 #include "BindType.h"
 #include "TGParser.h"
-#include "llvm/IR/Instructions.h"
+// #include "llvm/IR/Instructions.h"
 #include "llvm/Support/ErrorOr.h"
 #include "llvm/Support/MemoryBuffer.h"
 #include "llvm/TableGen/Record.h"
 #include "llvm/Support/SMLoc.h"
 #include <llvm/TableGen/Parser.h>
-#include "llvm/TableGen/SetTheory.h"
-#include <memory>
-#include <pybind11/cast.h>
-#include <pybind11/gil.h>
-#include <pybind11/detail/common.h>
-#include <object.h>
 #include <pybind11/pybind11.h>
-#include <pybind11/pytypes.h>
 #include <pybind11/stl_bind.h>
 #include <string>
-#include <vector>
 #include <utility>
 
 using namespace llvm;
@@ -27,8 +20,8 @@ extern std::string getLLVMSourceRoot();
 namespace {
 
 RecordKeeper *parseTableGen(std::string InputFileName,
-                             std::vector<std::string> IncludeDirs,
-                             std::vector<std::string> Macros) {
+                            std::vector<std::string> IncludeDirs,
+                            std::vector<std::string> Macros) {
   RecordKeeper *Records = new RecordKeeper();
   auto SrcMgr = SourceMgr();
   ErrorOr<std::unique_ptr<MemoryBuffer>> FileOrErr =
@@ -48,136 +41,13 @@ RecordKeeper *parseTableGen(std::string InputFileName,
 
 RecordKeeper *parseTableGen(std::string InputFileName) {
   return parseTableGen(InputFileName, std::vector<std::string>(),
-                        std::vector<std::string>());
+                       std::vector<std::string>());
 }
 
 RecordKeeper *parseTableGen(std::string InputFileName,
                             std::vector<std::string> IncludeDirs) {
   return parseTableGen(InputFileName, IncludeDirs, std::vector<std::string>());
 }
-
-class PySetTheory {
-public:
-  PySetTheory() : Owned(std::make_shared<SetTheory>()), ST(Owned.get()) {}
-
-  static PySetTheory borrowed(SetTheory *S) { return PySetTheory(S); }
-
-  py::object expand(Record *Set) const {
-    const SetTheory::RecVec *Result = ST->expand(Set);
-    if (!Result)
-      return py::none();
-    return py::cast(*Result);
-  }
-
-  void addFieldExpander(const std::string &ClassName,
-                        const std::string &FieldName) const {
-    ST->addFieldExpander(ClassName, FieldName);
-  }
-
-  void addExpander(const std::string &ClassName, py::object ExpanderOrType,
-                   py::args CtorArgs, py::kwargs CtorKwargs) const;
-
-  SetTheory &get() const { return *ST; }
-
-  static std::string inferExpanderName(py::object ExpanderOrType,
-                                       py::object Instance);
-
-private:
-  explicit PySetTheory(SetTheory *S) : ST(S) {}
-
-  std::shared_ptr<SetTheory> Owned;
-  SetTheory *ST;
-};
-
-class PythonCallbackExpander final : public SetTheory::Expander {
-public:
-  explicit PythonCallbackExpander(py::object Fn) : Callback(std::move(Fn)) {}
-
-private:
-  void anchor() override {}
-
-public:
-  void expand(SetTheory &ST, Record *Rec, SetTheory::RecSet &Elts) override {
-    py::gil_scoped_acquire const Gil;
-    py::object const Result = Callback(
-        PySetTheory::borrowed(&ST),
-        py::cast(Rec, py::return_value_policy::reference));
-
-    if (Result.is_none())
-      return;
-    for (py::handle const Item : Result)
-      Elts.insert(Item.cast<Record *>());
-  }
-
-private:
-  py::object Callback;
-};
-
-std::string PySetTheory::inferExpanderName(py::object ExpanderOrType,
-                                           py::object Instance) {
-  py::gil_scoped_acquire const Gil;
-  if (PyType_Check(ExpanderOrType.ptr()))
-    return py::str(ExpanderOrType.attr("__name__"));
-  if (PyCallable_Check(ExpanderOrType.ptr()) &&
-      py::hasattr(ExpanderOrType, "__name__"))
-    return py::str(ExpanderOrType.attr("__name__"));
-  return py::str(Instance.attr("__class__").attr("__name__"));
-}
-
-void PySetTheory::addExpander(const std::string &ClassName,
-                              py::object ExpanderOrType, py::args CtorArgs,
-                              py::kwargs CtorKwargs) const {
-  py::gil_scoped_acquire const Gil;
-  py::object Instance = ExpanderOrType;
-  if (PyType_Check(ExpanderOrType.ptr())) {
-    if (CtorKwargs && py::len(CtorKwargs) > 0)
-      Instance = ExpanderOrType(*CtorArgs, **CtorKwargs);
-    else
-      Instance = ExpanderOrType(*CtorArgs);
-  } else if (py::len(CtorArgs) > 0 || (CtorKwargs && py::len(CtorKwargs) > 0)) {
-    py::pybind11_fail(
-        "addExpander(): constructor args are only valid when passing an "
-        "Expander class/type");
-  }
-
-  py::object Callback;
-  if (py::hasattr(Instance, "expand"))
-    Callback = Instance.attr("expand");
-  else if (PyCallable_Check(Instance.ptr()))
-    Callback = Instance;
-  else
-    py::pybind11_fail(
-        "addExpander(): expander must be a callable or define expand(st, rec)");
-
-  ST->addExpander(ClassName,
-                  std::unique_ptr<SetTheory::Expander>(
-                      new PythonCallbackExpander(std::move(Callback))));
-}
-
-class PyExpander : public SetTheory::Expander {
-private:
-  virtual void anchor() override {};
-
-public:
-  ~PyExpander() = default;
-  void expand(SetTheory &ST, Record *Rec,
-              llvm::SetTheory::RecSet &Elts) override {
-    py::gil_scoped_acquire const Gil;
-    py::function const Override =
-        py::get_override(static_cast<const SetTheory::Expander *>(this),
-                         "expand");
-    if (!Override)
-      py::pybind11_fail("Tried to call pure virtual function \"Expander.expand\"");
-
-    py::object const Result = Override(PySetTheory::borrowed(&ST),
-                                 py::cast(Rec, py::return_value_policy::reference));
-    if (Result.is_none())
-      return;
-
-    for (py::handle const Item : Result)
-      Elts.insert(Item.cast<Record *>());
-  };
-};
 
 PYBIND11_MODULE(binding, M) {
   M.attr("__name__") = "tablegen.binding";
@@ -223,46 +93,8 @@ PYBIND11_MODULE(binding, M) {
   Registry.declare_component<py::class_<llvm::VarInit, llvm::TypedInit>>("VarInit");
   Registry.declare_component<py::class_<llvm::VarBitInit, llvm::TypedInit>>("VarBitInit");
 
-  auto PySetTheoryCls = py::class_<PySetTheory>(M, "SetTheory");
-  PySetTheoryCls.def(py::init<>())
-      .def("addFieldExpander", &PySetTheory::addFieldExpander)
-      .def("addExpander",
-           [](PySetTheory &Self, py::object ExpanderOrType, py::args CtorArgs,
-              py::kwargs CtorKwargs) {
-             if (py::isinstance<py::str>(ExpanderOrType))
-               py::pybind11_fail(
-                   "addExpander(): explicit class-name argument is not "
-                   "supported; use expander __name__ inference");
-
-             py::object ProbeInstance = ExpanderOrType;
-             if (PyType_Check(ExpanderOrType.ptr())) {
-               if (CtorKwargs && py::len(CtorKwargs) > 0)
-                 ProbeInstance = ExpanderOrType(*CtorArgs, **CtorKwargs);
-               else
-                 ProbeInstance = ExpanderOrType(*CtorArgs);
-             } else if (py::len(CtorArgs) > 0 ||
-                        (CtorKwargs && py::len(CtorKwargs) > 0)) {
-               py::pybind11_fail(
-                   "addExpander(): constructor args are only valid when passing "
-                   "an Expander class/type");
-             }
-
-             std::string const ClassName =
-                 PySetTheory::inferExpanderName(ExpanderOrType, ProbeInstance);
-             Self.addExpander(ClassName, std::move(ExpanderOrType), CtorArgs,
-                              CtorKwargs);
-           })
-      .def("expand", &PySetTheory::expand);
-
-  auto PyExpanderCls =
-      py::class_<SetTheory::Expander, PyExpander,
-                 std::shared_ptr<SetTheory::Expander>>(M, "Expander");
-  PyExpanderCls.def(py::init<>())
-      .def("expand", [](SetTheory::Expander &Self, PySetTheory &ST, Record *Rec) {
-        SetTheory::RecSet Elts;
-        Self.expand(ST.get(), Rec, Elts);
-        return Elts.takeVector();
-      });
+  Registry.declare_component<PySetTheoryClass>("SetTheory");
+  Registry.declare_component<PyExpanderClass>("Expander");
 
   /*define method*/
   py::bind_vector<std::vector<std::string>>(M, "StringVector");
