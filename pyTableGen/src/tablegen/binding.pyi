@@ -3,7 +3,7 @@ pybind11 example plugin
 """
 from __future__ import annotations
 import typing
-__all__ = ['BinOpInit', 'BinaryOp', 'BitInit', 'BitRecTy', 'BitsInit', 'BitsRecTy', 'DagInit', 'DagRecTy', 'DefInit', 'Init', 'InitKind', 'InitVector', 'IntInit', 'IntRecTy', 'ListInit', 'ListRecTy', 'OpInit', 'ParseTableGen', 'RecTy', 'RecTyKind', 'Record', 'RecordKeeper', 'RecordMap', 'RecordRecTy', 'RecordVal', 'RecordValVector', 'RecordVector', 'SMLoc', 'SMLocVector', 'SMRange', 'StringFormat', 'StringInit', 'StringInitVector', 'StringRecTy', 'StringVector', 'SuperClassVector', 'TernOpInit', 'TypedInit', 'UnOpInit', 'UnaryOp', 'UnsetInit', 'VarBitInit', 'VarInit', 'getLLVMSourceLoc']
+__all__ = ['BinOpInit', 'BinaryOp', 'BitInit', 'BitRecTy', 'BitsInit', 'BitsRecTy', 'DagInit', 'DagRecTy', 'DefInit', 'Expander', 'Init', 'InitKind', 'InitVector', 'IntInit', 'IntRecTy', 'ListInit', 'ListRecTy', 'OpInit', 'ParseTableGen', 'RecTy', 'RecTyKind', 'Record', 'RecordKeeper', 'RecordMap', 'RecordRecTy', 'RecordVal', 'RecordValVector', 'RecordVector', 'SMLoc', 'SMLocVector', 'SMRange', 'SetTheory', 'StringFormat', 'StringInit', 'StringInitVector', 'StringRecTy', 'StringVector', 'SuperClassVector', 'TernOpInit', 'TypedInit', 'UnOpInit', 'UnaryOp', 'UnsetInit', 'VarBitInit', 'VarInit', 'getLLVMSourceLoc']
 class BinOpInit(OpInit):
     @staticmethod
     def _pybind11_conduit_v1_(*args, **kwargs):
@@ -180,6 +180,14 @@ class DefInit(TypedInit):
     def getDef(self) -> Record:
         ...
     def isConcrete(self) -> bool:
+        ...
+class Expander:
+    @staticmethod
+    def _pybind11_conduit_v1_(*args, **kwargs):
+        ...
+    def __init__(self) -> None:
+        ...
+    def expand(self, arg0: SetTheory, arg1: Record) -> ...:
         ...
 class Init:
     @staticmethod
@@ -973,6 +981,18 @@ class SMLocVector:
 class SMRange:
     @staticmethod
     def _pybind11_conduit_v1_(*args, **kwargs):
+        ...
+class SetTheory:
+    @staticmethod
+    def _pybind11_conduit_v1_(*args, **kwargs):
+        ...
+    def __init__(self) -> None:
+        ...
+    def addExpander(self, arg0: typing.Any, *args, **kwargs) -> None:
+        ...
+    def addFieldExpander(self, arg0: str, arg1: str) -> None:
+        ...
+    def expand(self, arg0: Record) -> typing.Any:
         ...
 class StringFormat:
     """

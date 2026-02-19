@@ -1,4 +1,8 @@
-llvm-cov report \
+set -euo pipefail
+
+LLVM_COV_BIN="${LLVM_COV_BIN:-$(command -v llvm-cov || xcrun --find llvm-cov)}"
+
+"$LLVM_COV_BIN" report \
   src/tablegen/binding.cpython-*.so \
   -instr-profile=cov_data/cov.profdata \
   -ignore-filename-regex='(.*/lib/Demangle/ItaniumDemangle.cpp)|
