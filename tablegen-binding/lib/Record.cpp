@@ -24,7 +24,9 @@ std::vector<SMLoc> getForwardDeclarationLocs(Record &Self) {
 
 RecordVal *getValue(Record &Self, std::string Name) { return Self.getValue(Name); }
 
-Init *getValueInit(Record &Self, std::string Name) { return Self.getValueInit(Name); }
+Init *getValueInit(Record &Self, std::string FieldName) {
+  return Self.getValueInit(FieldName);
+}
 
 bool isSubClassOf(Record &Self, Record &R) { return Self.isSubClassOf(&R); }
 
@@ -80,40 +82,40 @@ void Component<py::class_<llvm::Record>>::define(
       .def("getLoc", &getLoc)
       .def("getForwardDeclarationLocs", &getForwardDeclarationLocs)
       .def("getTemplateArgs", &getTemplateArgs)
-      .def("isTemplateArg", &Record::isTemplateArg)
+      .def("isTemplateArg", &Record::isTemplateArg, py::arg("Name"))
       .def("getSuperClasses", &getSuperClasses)
       .def("getType", &llvm::Record::getType,
            py::return_value_policy::reference)
       .def("getRecords", &llvm::Record::getRecords)
       .def("isAnonymous", &llvm::Record::isAnonymous)
       .def("getValueInit", &getValueInit,
-           py::return_value_policy::reference)
+           py::return_value_policy::reference, py::arg("FieldName"))
       .def("getValue",
            py::overload_cast<Record &, std::string>(&getValue),
-           py::return_value_policy::reference)
+           py::return_value_policy::reference, py::arg("Name"))
       .def("isValueUnset",
            [](Record &Self, std::string FieldName) {
              return Self.isValueUnset(FieldName);
-           })
+           }, py::arg("FieldName"))
       .def("isSubClassOf",
-           py::overload_cast<Record &, Record &>(&isSubClassOf))
+           py::overload_cast<Record &, Record &>(&isSubClassOf), py::arg("R"))
       .def("isSubClassOf", py::overload_cast<Record &, std::string>(
-                               &isSubClassOf))
+                               &isSubClassOf), py::arg("Name"))
       .def("getFieldLoc",
            [](Record &Self, std::string FieldName) {
              return Self.getFieldLoc(FieldName);
-           })
+           }, py::arg("FieldName"))
       .def("getValueAsString",
            [](Record &Self, std::string FieldName) {
              return Self.getValueAsString(FieldName).str();
-           })
+           }, py::arg("FieldName"))
       .def("getValueAsBitsInit",
            [](Record &Self, std::string FieldName) {
              return Self.getValueAsBitsInit(FieldName);
-           })
+           }, py::arg("FieldName"))
       .def("getValueAsListInit",
            [](Record &Self, std::string FieldName) {
              return Self.getValueAsListInit(FieldName);
-           })
+           }, py::arg("FieldName"))
       .def_property_readonly("isClass", &Record::isClass);
 }

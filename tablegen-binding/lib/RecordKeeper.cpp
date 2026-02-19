@@ -63,19 +63,19 @@ void Component<py::class_<llvm::RecordKeeper>>::define(py::class_<llvm::RecordKe
             return Self.getInputFilename();
         }, py::return_value_policy::reference)
       .def("getClasses", &getClasses, py::return_value_policy::reference)
-      .def("getClass", [](llvm::RecordKeeper &Self, std::string clsname) {
-            return Self.getClass(clsname);
-        }, py::return_value_policy::reference)
+      .def("getClass", [](llvm::RecordKeeper &Self, std::string Name) {
+            return Self.getClass(Name);
+        }, py::return_value_policy::reference, py::arg("Name"))
       .def("getDefs", &getDefs, py::return_value_policy::reference)
-      .def("getDef", [](llvm::RecordKeeper &Self, std::string clsname){
-            return Self.getDef(clsname);
-        }, py::return_value_policy::reference)
+      .def("getDef", [](llvm::RecordKeeper &Self, std::string Name){
+            return Self.getDef(Name);
+        }, py::return_value_policy::reference, py::arg("Name"))
       .def("getAllDerivedDefinitions",
         py::overload_cast<llvm::RecordKeeper&, std::string> (&getAllDerivedDefinitions),
-        py::return_value_policy::reference)
+        py::return_value_policy::reference, py::arg("ClassName"))
       .def("getAllDerivedDefinitions",
         py::overload_cast<llvm::RecordKeeper&, std::vector<std::string>&> (&getAllDerivedDefinitions),
-        py::return_value_policy::reference)
+        py::return_value_policy::reference, py::arg("ClassNames"))
       .def("getAllDerivedDefinitions",
         py::overload_cast<llvm::RecordKeeper&, py::args> (&getAllDerivedDefinitions), 
         py::return_value_policy::reference)
