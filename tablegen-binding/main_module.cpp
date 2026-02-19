@@ -1,21 +1,36 @@
 #include "BindImpl.h"
 #include "BindType.h"
 #include "TGParser.h"
-#include "llvm/TableGen/SetTheory.h"
+#include "llvm/IR/Instructions.h"
+#include "llvm/Support/ErrorOr.h"
+#include "llvm/Support/MemoryBuffer.h"
+#include "llvm/TableGen/Record.h"
+#include "llvm/Support/SMLoc.h"
 #include <llvm/TableGen/Parser.h>
+#include "llvm/TableGen/SetTheory.h"
+#include <memory>
+#include <pybind11/cast.h>
+#include <pybind11/gil.h>
+#include <pybind11/detail/common.h>
+#include <object.h>
 #include <pybind11/pybind11.h>
-#include <pybind11/stl.h>
+#include <pybind11/pytypes.h>
 #include <pybind11/stl_bind.h>
+#include <string>
+#include <vector>
+#include <utility>
 
 using namespace llvm;
 
-std::string getLLVMSourceRoot();
+extern std::string getLLVMSourceRoot();
 
-RecordKeeper *_ParseTableGen(std::string InputFileName,
+namespace {
+
+RecordKeeper *parseTableGen(std::string InputFileName,
                              std::vector<std::string> IncludeDirs,
                              std::vector<std::string> Macros) {
-  RecordKeeper *records = new RecordKeeper();
-  auto srcMgr = SourceMgr();
+  RecordKeeper *Records = new RecordKeeper();
+  auto SrcMgr = SourceMgr();
   ErrorOr<std::unique_ptr<MemoryBuffer>> FileOrErr =
       MemoryBuffer::getFile(InputFileName);
 
@@ -23,32 +38,22 @@ RecordKeeper *_ParseTableGen(std::string InputFileName,
     return nullptr;
   }
 
-  srcMgr.AddNewSourceBuffer(std::move(*FileOrErr), SMLoc());
-  srcMgr.setIncludeDirs(IncludeDirs);
-  if (TableGenParseFile(srcMgr, *records, Macros))
+  SrcMgr.AddNewSourceBuffer(std::move(*FileOrErr), SMLoc());
+  SrcMgr.setIncludeDirs(IncludeDirs);
+  if (TableGenParseFile(SrcMgr, *Records, Macros))
     return nullptr;
-  /*
-  TGParser Parser(srcMgr, Macros, *records);
-  if (Parser.ParseFile()) return nullptr;
-  */
 
-  return records;
+  return Records;
 }
 
-RecordKeeper *ParseTableGen(std::string InputFileName) {
-  return _ParseTableGen(InputFileName, std::vector<std::string>(),
+RecordKeeper *parseTableGen(std::string InputFileName) {
+  return parseTableGen(InputFileName, std::vector<std::string>(),
                         std::vector<std::string>());
 }
 
-RecordKeeper *ParseTableGen(std::string InputFileName,
+RecordKeeper *parseTableGen(std::string InputFileName,
                             std::vector<std::string> IncludeDirs) {
-  return _ParseTableGen(InputFileName, IncludeDirs, std::vector<std::string>());
-}
-
-RecordKeeper *ParseTableGen(std::string InputFileName,
-                            std::vector<std::string> IncludeDirs,
-                            std::vector<std::string> macros) {
-  return _ParseTableGen(InputFileName, IncludeDirs, macros);
+  return parseTableGen(InputFileName, IncludeDirs, std::vector<std::string>());
 }
 
 class PySetTheory {
@@ -93,15 +98,15 @@ private:
 
 public:
   void expand(SetTheory &ST, Record *Rec, SetTheory::RecSet &Elts) override {
-    py::gil_scoped_acquire gil;
-    py::object result = Callback(
+    py::gil_scoped_acquire const Gil;
+    py::object const Result = Callback(
         PySetTheory::borrowed(&ST),
         py::cast(Rec, py::return_value_policy::reference));
 
-    if (result.is_none())
+    if (Result.is_none())
       return;
-    for (py::handle item : result)
-      Elts.insert(item.cast<Record *>());
+    for (py::handle const Item : Result)
+      Elts.insert(Item.cast<Record *>());
   }
 
 private:
@@ -110,7 +115,7 @@ private:
 
 std::string PySetTheory::inferExpanderName(py::object ExpanderOrType,
                                            py::object Instance) {
-  py::gil_scoped_acquire gil;
+  py::gil_scoped_acquire const Gil;
   if (PyType_Check(ExpanderOrType.ptr()))
     return py::str(ExpanderOrType.attr("__name__"));
   if (PyCallable_Check(ExpanderOrType.ptr()) &&
@@ -122,7 +127,7 @@ std::string PySetTheory::inferExpanderName(py::object ExpanderOrType,
 void PySetTheory::addExpander(const std::string &ClassName,
                               py::object ExpanderOrType, py::args CtorArgs,
                               py::kwargs CtorKwargs) const {
-  py::gil_scoped_acquire gil;
+  py::gil_scoped_acquire const Gil;
   py::object Instance = ExpanderOrType;
   if (PyType_Check(ExpanderOrType.ptr())) {
     if (CtorKwargs && py::len(CtorKwargs) > 0)
@@ -157,29 +162,29 @@ public:
   ~PyExpander() = default;
   void expand(SetTheory &ST, Record *Rec,
               llvm::SetTheory::RecSet &Elts) override {
-    py::gil_scoped_acquire gil;
-    py::function override =
+    py::gil_scoped_acquire const Gil;
+    py::function const Override =
         py::get_override(static_cast<const SetTheory::Expander *>(this),
                          "expand");
-    if (!override)
+    if (!Override)
       py::pybind11_fail("Tried to call pure virtual function \"Expander.expand\"");
 
-    py::object result = override(PySetTheory::borrowed(&ST),
+    py::object const Result = Override(PySetTheory::borrowed(&ST),
                                  py::cast(Rec, py::return_value_policy::reference));
-    if (result.is_none())
+    if (Result.is_none())
       return;
 
-    for (py::handle item : result)
-      Elts.insert(item.cast<Record *>());
+    for (py::handle const Item : Result)
+      Elts.insert(Item.cast<Record *>());
   };
 };
 
-PYBIND11_MODULE(binding, m) {
-  m.attr("__name__") = "tablegen.binding";
-  m.doc() = "pybind11 example plugin";
+PYBIND11_MODULE(binding, M) {
+  M.attr("__name__") = "tablegen.binding";
+  M.doc() = "pybind11 example plugin";
 
   /* for pybind11-stubgen we need define class first then define method*/
-  BindingRegistry Registry(m);
+  BindingRegistry Registry(M);
 
   Registry.declare_component<py::class_<llvm::RecordKeeper>>("RecordKeeper");
   Registry.declare_component<py::class_<llvm::Record>>("Record");
@@ -218,7 +223,7 @@ PYBIND11_MODULE(binding, m) {
   Registry.declare_component<py::class_<llvm::VarInit, llvm::TypedInit>>("VarInit");
   Registry.declare_component<py::class_<llvm::VarBitInit, llvm::TypedInit>>("VarBitInit");
 
-  auto PySetTheoryCls = py::class_<PySetTheory>(m, "SetTheory");
+  auto PySetTheoryCls = py::class_<PySetTheory>(M, "SetTheory");
   PySetTheoryCls.def(py::init<>())
       .def("addFieldExpander", &PySetTheory::addFieldExpander)
       .def("addExpander",
@@ -242,7 +247,7 @@ PYBIND11_MODULE(binding, m) {
                    "an Expander class/type");
              }
 
-             std::string ClassName =
+             std::string const ClassName =
                  PySetTheory::inferExpanderName(ExpanderOrType, ProbeInstance);
              Self.addExpander(ClassName, std::move(ExpanderOrType), CtorArgs,
                               CtorKwargs);
@@ -251,7 +256,7 @@ PYBIND11_MODULE(binding, m) {
 
   auto PyExpanderCls =
       py::class_<SetTheory::Expander, PyExpander,
-                 std::shared_ptr<SetTheory::Expander>>(m, "Expander");
+                 std::shared_ptr<SetTheory::Expander>>(M, "Expander");
   PyExpanderCls.def(py::init<>())
       .def("expand", [](SetTheory::Expander &Self, PySetTheory &ST, Record *Rec) {
         SetTheory::RecSet Elts;
@@ -260,23 +265,25 @@ PYBIND11_MODULE(binding, m) {
       });
 
   /*define method*/
-  py::bind_vector<std::vector<std::string>>(m, "StringVector");
+  py::bind_vector<std::vector<std::string>>(M, "StringVector");
   py::implicitly_convertible<py::iterable, std::vector<std::string>>();
-  py::bind_vector<RecordVector>(m, "RecordVector");
-  py::bind_vector<RecordValVector>(m, "RecordValVector");
-  py::bind_vector<SMLocVector>(m, "SMLocVector");
-  py::bind_map<RecordMap>(m, "RecordMap");
-  py::bind_vector<InitVector>(m, "InitVector");
-  py::bind_vector<StringInitVector>(m, "StringInitVector");
-  py::bind_vector<SuperClassVector>(m, "SuperClassVector");
+  py::bind_vector<RecordVector>(M, "RecordVector");
+  py::bind_vector<RecordValVector>(M, "RecordValVector");
+  py::bind_vector<SMLocVector>(M, "SMLocVector");
+  py::bind_map<RecordMap>(M, "RecordMap");
+  py::bind_vector<InitVector>(M, "InitVector");
+  py::bind_vector<StringInitVector>(M, "StringInitVector");
+  py::bind_vector<SuperClassVector>(M, "SuperClassVector");
   Registry.define_methods();
 
-  m.def("getLLVMSourceLoc", &getLLVMSourceRoot);
-  m.def("ParseTableGen", py::overload_cast<std::string>(&ParseTableGen));
-  m.def(
+  M.def("getLLVMSourceLoc", &getLLVMSourceRoot);
+  M.def("ParseTableGen", py::overload_cast<std::string>(&parseTableGen));
+  M.def(
       "ParseTableGen",
-      py::overload_cast<std::string, std::vector<std::string>>(&ParseTableGen));
-  m.def("ParseTableGen",
+      py::overload_cast<std::string, std::vector<std::string>>(&parseTableGen));
+  M.def("ParseTableGen",
         py::overload_cast<std::string, std::vector<std::string>,
-                          std::vector<std::string>>(&ParseTableGen));
+                          std::vector<std::string>>(&parseTableGen));
 }
+
+} // namespace
