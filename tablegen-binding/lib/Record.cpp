@@ -1,7 +1,7 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl_bind.h>
 #include "BindType.h"
-#include "BindRecord.h"
+#include "BindComponent.h"
 
 #include "llvm/Support/CommandLine.h"
 #include "llvm/Support/FileSystem.h"
@@ -16,15 +16,15 @@
 namespace py = pybind11;
 using namespace llvm;
   
-void _RecordBindingImpl::_def(pySMLocClass &cls) {
+void Component<pySMLocClass >::define(pySMLocClass &cls) {
   cls.def("isValid", &SMLoc::isValid)
      .def("getPointer", &SMLoc::getPointer);
 }
 
-void _RecordBindingImpl::_def(pySMRangeClass &cls) {
+void Component<pySMRangeClass >::define(pySMRangeClass &cls) {
 }
 
-void _RecordBindingImpl::_def(pyRecordValClass &cls) {
+void Component<pyRecordValClass >::define(pyRecordValClass &cls) {
   cls.def("getName", [](RecordVal &Self) {return Self.getName().str();})
      .def("getTypeName", [](RecordVal &Self){return Self.getType()->getAsString(); })
      .def("getType", [](RecordVal &Self){return Self.getType();}, py::return_value_policy::reference)
@@ -78,7 +78,7 @@ struct BindRecordImpl {
 
 };
 
-void _RecordBindingImpl::_def(pyRecordClass &cls) {
+void Component<pyRecordClass >::define(pyRecordClass &cls) {
     cls.def("getID", [](Record &Self) {return Self.getID();})
       .def("getNameInit", [](Record &Self) {return Self.getNameInit();}, py::return_value_policy::reference)
       .def("getDefInit",  [](Record &Self) {return Self.getDefInit();}, py::return_value_policy::reference)
@@ -104,5 +104,4 @@ void _RecordBindingImpl::_def(pyRecordClass &cls) {
       .def_property_readonly("isClass", &Record::isClass)
     ;
 }
-
 

@@ -1,7 +1,5 @@
 #include "BindImpl.h"
-#include "BindInit.h"
-#include "BindRecTy.h"
-#include "BindRecord.h"
+#include "BindComponent.h"
 #include "BindType.h"
 #include "TGParser.h"
 #include "llvm/TableGen/SetTheory.h"
@@ -182,9 +180,44 @@ PYBIND11_MODULE(binding, m) {
   m.doc() = "pybind11 example plugin";
 
   /* for pybind11-stubgen we need define class first then define method*/
-  _RecordBindingImpl RecordBindingImpl(m);
-  _RecTyBindingImpl RecTyBinding(m);
-  _InitBindingImpl InitBinding(m);
+  BindingRegistry Registry(m);
+
+  Registry.declare_component<pyRecordKeeperClass>("RecordKeeper");
+  Registry.declare_component<pyRecordClass>("Record");
+  Registry.declare_component<pyRecordValClass>("RecordVal");
+  Registry.declare_component<pySMLocClass>("SMLoc");
+  Registry.declare_component<pySMRangeClass>("SMRange");
+
+  Registry.declare_component<pyRecTyKindEnum>("RecTyKind");
+  Registry.declare_component<pyRecTyClass>("RecTy");
+  Registry.declare_component<pyBitRecTyClass>("BitRecTy");
+  Registry.declare_component<pyBitsRecTyClass>("BitsRecTy");
+  Registry.declare_component<pyDagRecTyClass>("DagRecTy");
+  Registry.declare_component<pyIntRecTyClass>("IntRecTy");
+  Registry.declare_component<pyListRecTyClass>("ListRecTy");
+  Registry.declare_component<pyRecordRecTyClass>("RecordRecTy");
+  Registry.declare_component<pyStringRecTyClass>("StringRecTy");
+
+  Registry.declare_component<pyInitKindEnum>("InitKind");
+  Registry.declare_component<pyBinaryOpEnum>("BinaryOp");
+  Registry.declare_component<pyUnaryOpEnum>("UnaryOp");
+  Registry.declare_component<pyStringFormatEnum>("StringFormat");
+  Registry.declare_component<pyInitClass>("Init");
+  Registry.declare_component<pyTypedInitClass>("TypedInit");
+  Registry.declare_component<pyUnsetInitClass>("UnsetInit");
+  Registry.declare_component<pyBitInitClass>("BitInit");
+  Registry.declare_component<pyBitsInitClass>("BitsInit");
+  Registry.declare_component<pyIntInitClass>("IntInit");
+  Registry.declare_component<pyStringInitClass>("StringInit");
+  Registry.declare_component<pyListInitClass>("ListInit");
+  Registry.declare_component<pyDagInitClass>("DagInit");
+  Registry.declare_component<pyOpInitClass>("OpInit");
+  Registry.declare_component<pyBinOpInitClass>("BinOpInit");
+  Registry.declare_component<pyUnOpInitClass>("UnOpInit");
+  Registry.declare_component<pyTernOpInitClass>("TernOpInit");
+  Registry.declare_component<pyDefInitClass>("DefInit");
+  Registry.declare_component<pyVarInitClass>("VarInit");
+  Registry.declare_component<pyVarBitInitClass>("VarBitInit");
 
   auto PySetTheoryCls = py::class_<PySetTheory>(m, "SetTheory");
   PySetTheoryCls.def(py::init<>())
@@ -228,10 +261,16 @@ PYBIND11_MODULE(binding, m) {
       });
 
   /*define method*/
-  def_Type(m);
-  RecordBindingImpl.def();
-  RecTyBinding.def();
-  InitBinding.def();
+  py::bind_vector<std::vector<std::string>>(m, "StringVector");
+  py::implicitly_convertible<py::iterable, std::vector<std::string>>();
+  py::bind_vector<RecordVector>(m, "RecordVector");
+  py::bind_vector<RecordValVector>(m, "RecordValVector");
+  py::bind_vector<SMLocVector>(m, "SMLocVector");
+  py::bind_map<RecordMap>(m, "RecordMap");
+  py::bind_vector<InitVector>(m, "InitVector");
+  py::bind_vector<StringInitVector>(m, "StringInitVector");
+  py::bind_vector<SuperClassVector>(m, "SuperClassVector");
+  Registry.define_methods();
 
   m.def("getLLVMSourceLoc", &getLLVMSourceRoot);
   m.def("ParseTableGen", py::overload_cast<std::string>(&ParseTableGen));
