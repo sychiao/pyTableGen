@@ -210,6 +210,9 @@ void Component<py::class_<llvm::ListInit, llvm::TypedInit>>::define(py::class_<l
 
 template<>
 void Component<py::class_<llvm::IntInit, llvm::TypedInit>>::define(py::class_<llvm::IntInit, llvm::TypedInit> &Cls) {
+  Cls.def_static("get",
+          [](RecordKeeper &RK, int64_t Value) { return llvm::IntInit::get(RK, Value); },
+          py::return_value_policy::reference, py::arg("RK"), py::arg("Value"));
   Cls.def("getValue",    &llvm::IntInit::getValue)
       .def("getAsString", &llvm::IntInit::getAsString)
       .def("isConcrete",  &llvm::IntInit::isConcrete)
