@@ -1,0 +1,55 @@
+# Sparse-checkout pattern for pyTableGen development.
+#
+# Apply against an llvm-project worktree to pull only the subtree needed to
+# build LLVMTableGen + llvm-tblgen + the pyTableGen pybind11 module.
+#
+#   git -C llvm-project worktree add --no-checkout <path> <ref>
+#   git -C <path> sparse-checkout init --no-cone
+#   cp <this file> <path>/.git/info/sparse-checkout
+#   # ... or use the worktree-specific info dir
+#   git -C <path> sparse-checkout reapply
+#   git -C <path> checkout
+#
+# Configure CMake with -DLLVM_TARGETS_TO_BUILD="" so the excluded backends
+# below are never descended into.
+
+/cmake/
+/third-party/
+
+/llvm/CMakeLists.txt
+/llvm/LICENSE.TXT
+/llvm/llvm.spec.in
+/llvm/cmake/
+/llvm/include/
+/llvm/lib/
+/llvm/projects/
+/llvm/runtimes/
+/llvm/tools/
+/llvm/utils/
+
+# Architecture backends are not needed for tablegen-only builds.
+!/llvm/lib/Target/AArch64/
+!/llvm/lib/Target/AMDGPU/
+!/llvm/lib/Target/ARC/
+!/llvm/lib/Target/ARM/
+!/llvm/lib/Target/AVR/
+!/llvm/lib/Target/BPF/
+!/llvm/lib/Target/CSKY/
+!/llvm/lib/Target/DirectX/
+!/llvm/lib/Target/Hexagon/
+!/llvm/lib/Target/Lanai/
+!/llvm/lib/Target/LoongArch/
+!/llvm/lib/Target/M68k/
+!/llvm/lib/Target/MSP430/
+!/llvm/lib/Target/Mips/
+!/llvm/lib/Target/NVPTX/
+!/llvm/lib/Target/PowerPC/
+!/llvm/lib/Target/RISCV/
+!/llvm/lib/Target/SPIRV/
+!/llvm/lib/Target/Sparc/
+!/llvm/lib/Target/SystemZ/
+!/llvm/lib/Target/VE/
+!/llvm/lib/Target/WebAssembly/
+!/llvm/lib/Target/X86/
+!/llvm/lib/Target/XCore/
+!/llvm/lib/Target/Xtensa/
