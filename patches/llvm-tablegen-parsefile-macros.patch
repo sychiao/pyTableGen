@@ -1,0 +1,78 @@
+From dff3806207fb36f739e6ddaa4802f05815b25aa7 Mon Sep 17 00:00:00 2001
+From: sychiao <hchs810751@gmail.com>
+Date: Tue, 28 Apr 2026 19:51:26 +0800
+Subject: [PATCH] [TableGen] Add MacroNames overload to TableGenParseFile
+
+Expose a `TableGenParseFile(SrcMgr, Records, ArrayRef<std::string>
+MacroNames)` overload that forwards the names to TGParser, matching the
+behaviour of the `-D NAME` flag on the llvm-tblgen command line.
+
+The existing two-argument entry point now delegates to the new overload
+with an empty macro list, so all current callers are unaffected.
+
+This is a downstream patch carried by pyTableGen, which needs to expose
+preprocessor macro support to the Python binding's `ParseTableGen` API.
+---
+ llvm/include/llvm/TableGen/Parser.h | 7 +++++++
+ llvm/lib/TableGen/Parser.cpp        | 9 +++++++--
+ 2 files changed, 14 insertions(+), 2 deletions(-)
+
+diff --git a/llvm/include/llvm/TableGen/Parser.h b/llvm/include/llvm/TableGen/Parser.h
+index 411259e4033c..46fed3bae1c1 100644
+--- a/llvm/include/llvm/TableGen/Parser.h
++++ b/llvm/include/llvm/TableGen/Parser.h
+@@ -13,6 +13,7 @@
+ #ifndef LLVM_TABLEGEN_PARSER_H
+ #define LLVM_TABLEGEN_PARSER_H
+ 
++#include "llvm/ADT/ArrayRef.h"
+ #include "llvm/ADT/STLExtras.h"
+ #include <string>
+ #include <vector>
+@@ -29,6 +30,12 @@ class SourceMgr;
+ ///       invocation, so this function is not thread-safe.
+ bool TableGenParseFile(SourceMgr &InputSrcMgr, RecordKeeper &Records);
+ 
++/// Same as above, but additionally pre-defines the given preprocessor
++/// `MacroNames` (equivalent to `-D NAME` on the tblgen command line) before
++/// parsing begins. Local pyTableGen patch — not in upstream LLVM.
++bool TableGenParseFile(SourceMgr &InputSrcMgr, RecordKeeper &Records,
++                       ArrayRef<std::string> MacroNames);
++
+ } // end namespace llvm
+ 
+ #endif // LLVM_TABLEGEN_PARSER_H
+diff --git a/llvm/lib/TableGen/Parser.cpp b/llvm/lib/TableGen/Parser.cpp
+index 73a336292412..fd175d1825ef 100644
+--- a/llvm/lib/TableGen/Parser.cpp
++++ b/llvm/lib/TableGen/Parser.cpp
+@@ -13,7 +13,8 @@
+ 
+ using namespace llvm;
+ 
+-bool llvm::TableGenParseFile(SourceMgr &InputSrcMgr, RecordKeeper &Records) {
++bool llvm::TableGenParseFile(SourceMgr &InputSrcMgr, RecordKeeper &Records,
++                             ArrayRef<std::string> MacroNames) {
+   // Initialize the global TableGen source manager by temporarily taking control
+   // of the input buffer in `SrcMgr`. This is kind of a hack, but allows for
+   // preserving TableGen's current awkward diagnostic behavior. If we can remove
+@@ -28,7 +29,7 @@ bool llvm::TableGenParseFile(SourceMgr &InputSrcMgr, RecordKeeper &Records) {
+   auto *MainFileBuffer = SrcMgr.getMemoryBuffer(SrcMgr.getMainFileID());
+   Records.saveInputFilename(MainFileBuffer->getBufferIdentifier().str());
+ 
+-  TGParser Parser(SrcMgr, /*Macros=*/std::nullopt, Records,
++  TGParser Parser(SrcMgr, MacroNames, Records,
+                   /*NoWarnOnUnusedTemplateArgs=*/false,
+                   /*TrackReferenceLocs=*/true);
+   bool ParseResult = Parser.ParseFile();
+@@ -39,3 +40,7 @@ bool llvm::TableGenParseFile(SourceMgr &InputSrcMgr, RecordKeeper &Records) {
+   SrcMgr = SourceMgr();
+   return ParseResult;
+ }
++
++bool llvm::TableGenParseFile(SourceMgr &InputSrcMgr, RecordKeeper &Records) {
++  return TableGenParseFile(InputSrcMgr, Records, ArrayRef<std::string>());
++}
+-- 
+2.39.5 (Apple Git-154)
+
