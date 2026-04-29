@@ -2,12 +2,10 @@
 pybind11 example plugin
 """
 from __future__ import annotations
+import collections.abc
 import typing
-__all__ = ['BinOpInit', 'BinaryOp', 'BitInit', 'BitRecTy', 'BitsInit', 'BitsRecTy', 'DagInit', 'DagRecTy', 'DefInit', 'Expander', 'Init', 'InitKind', 'InitVector', 'IntInit', 'IntRecTy', 'ListInit', 'ListRecTy', 'OpInit', 'ParseTableGen', 'RecTy', 'RecTyKind', 'Record', 'RecordKeeper', 'RecordMap', 'RecordRecTy', 'RecordVal', 'RecordValVector', 'RecordVector', 'SMLoc', 'SMLocVector', 'SMRange', 'SetTheory', 'StringFormat', 'StringInit', 'StringInitVector', 'StringRecTy', 'StringVector', 'SuperClassVector', 'TernOpInit', 'TypedInit', 'UnOpInit', 'UnaryOp', 'UnsetInit', 'VarBitInit', 'VarInit', 'getLLVMSourceLoc']
+__all__: list[str] = ['BinOpInit', 'BinaryOp', 'BitInit', 'BitRecTy', 'BitsInit', 'BitsRecTy', 'DagInit', 'DagRecTy', 'DefInit', 'Expander', 'Init', 'InitKind', 'InitVector', 'IntInit', 'IntRecTy', 'ListInit', 'ListRecTy', 'OpInit', 'ParseTableGen', 'RecTy', 'RecTyKind', 'Record', 'RecordKeeper', 'RecordMap', 'RecordRecTy', 'RecordVal', 'RecordValVector', 'RecordVector', 'SMLoc', 'SMLocVector', 'SMRange', 'SetTheory', 'StringFormat', 'StringInit', 'StringInitVector', 'StringRecTy', 'StringVector', 'SuperClassVector', 'TernOpInit', 'TypedInit', 'UnOpInit', 'UnaryOp', 'UnsetInit', 'VarBitInit', 'VarInit', 'getLLVMSourceLoc']
 class BinOpInit(OpInit):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getLHS(self) -> Init:
         ...
     def getOpcode(self) -> BinaryOp:
@@ -53,26 +51,23 @@ class BinaryOp:
       GE
     """
     ADD: typing.ClassVar[BinaryOp]  # value = <BinaryOp.ADD: 0>
-    AND: typing.ClassVar[BinaryOp]  # value = <BinaryOp.AND: 3>
-    EQ: typing.ClassVar[BinaryOp]  # value = <BinaryOp.EQ: 14>
-    GE: typing.ClassVar[BinaryOp]  # value = <BinaryOp.GE: 18>
-    GT: typing.ClassVar[BinaryOp]  # value = <BinaryOp.GT: 19>
-    LE: typing.ClassVar[BinaryOp]  # value = <BinaryOp.LE: 16>
-    LISTCONCAT: typing.ClassVar[BinaryOp]  # value = <BinaryOp.LISTCONCAT: 9>
-    LT: typing.ClassVar[BinaryOp]  # value = <BinaryOp.LT: 17>
+    AND: typing.ClassVar[BinaryOp]  # value = <BinaryOp.AND: 4>
+    EQ: typing.ClassVar[BinaryOp]  # value = <BinaryOp.EQ: 20>
+    GE: typing.ClassVar[BinaryOp]  # value = <BinaryOp.GE: 24>
+    GT: typing.ClassVar[BinaryOp]  # value = <BinaryOp.GT: 25>
+    LE: typing.ClassVar[BinaryOp]  # value = <BinaryOp.LE: 22>
+    LISTCONCAT: typing.ClassVar[BinaryOp]  # value = <BinaryOp.LISTCONCAT: 10>
+    LT: typing.ClassVar[BinaryOp]  # value = <BinaryOp.LT: 23>
     MUL: typing.ClassVar[BinaryOp]  # value = <BinaryOp.MUL: 2>
-    NE: typing.ClassVar[BinaryOp]  # value = <BinaryOp.NE: 15>
-    OR: typing.ClassVar[BinaryOp]  # value = <BinaryOp.OR: 4>
-    SHL: typing.ClassVar[BinaryOp]  # value = <BinaryOp.SHL: 6>
-    SRA: typing.ClassVar[BinaryOp]  # value = <BinaryOp.SRA: 7>
-    SRL: typing.ClassVar[BinaryOp]  # value = <BinaryOp.SRL: 8>
-    STRCONCAT: typing.ClassVar[BinaryOp]  # value = <BinaryOp.STRCONCAT: 11>
+    NE: typing.ClassVar[BinaryOp]  # value = <BinaryOp.NE: 21>
+    OR: typing.ClassVar[BinaryOp]  # value = <BinaryOp.OR: 5>
+    SHL: typing.ClassVar[BinaryOp]  # value = <BinaryOp.SHL: 7>
+    SRA: typing.ClassVar[BinaryOp]  # value = <BinaryOp.SRA: 8>
+    SRL: typing.ClassVar[BinaryOp]  # value = <BinaryOp.SRL: 9>
+    STRCONCAT: typing.ClassVar[BinaryOp]  # value = <BinaryOp.STRCONCAT: 17>
     SUB: typing.ClassVar[BinaryOp]  # value = <BinaryOp.SUB: 1>
-    XOR: typing.ClassVar[BinaryOp]  # value = <BinaryOp.XOR: 5>
-    __members__: typing.ClassVar[dict[str, BinaryOp]]  # value = {'ADD': <BinaryOp.ADD: 0>, 'SUB': <BinaryOp.SUB: 1>, 'MUL': <BinaryOp.MUL: 2>, 'OR': <BinaryOp.OR: 4>, 'AND': <BinaryOp.AND: 3>, 'XOR': <BinaryOp.XOR: 5>, 'SHL': <BinaryOp.SHL: 6>, 'SRA': <BinaryOp.SRA: 7>, 'SRL': <BinaryOp.SRL: 8>, 'LISTCONCAT': <BinaryOp.LISTCONCAT: 9>, 'STRCONCAT': <BinaryOp.STRCONCAT: 11>, 'EQ': <BinaryOp.EQ: 14>, 'NE': <BinaryOp.NE: 15>, 'LT': <BinaryOp.LT: 17>, 'LE': <BinaryOp.LE: 16>, 'GT': <BinaryOp.GT: 19>, 'GE': <BinaryOp.GE: 18>}
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
+    XOR: typing.ClassVar[BinaryOp]  # value = <BinaryOp.XOR: 6>
+    __members__: typing.ClassVar[dict[str, BinaryOp]]  # value = {'ADD': <BinaryOp.ADD: 0>, 'SUB': <BinaryOp.SUB: 1>, 'MUL': <BinaryOp.MUL: 2>, 'OR': <BinaryOp.OR: 5>, 'AND': <BinaryOp.AND: 4>, 'XOR': <BinaryOp.XOR: 6>, 'SHL': <BinaryOp.SHL: 7>, 'SRA': <BinaryOp.SRA: 8>, 'SRL': <BinaryOp.SRL: 9>, 'LISTCONCAT': <BinaryOp.LISTCONCAT: 10>, 'STRCONCAT': <BinaryOp.STRCONCAT: 17>, 'EQ': <BinaryOp.EQ: 20>, 'NE': <BinaryOp.NE: 21>, 'LT': <BinaryOp.LT: 23>, 'LE': <BinaryOp.LE: 22>, 'GT': <BinaryOp.GT: 25>, 'GE': <BinaryOp.GE: 24>}
     def __eq__(self, other: typing.Any) -> bool:
         ...
     def __getstate__(self) -> int:
@@ -81,7 +76,7 @@ class BinaryOp:
         ...
     def __index__(self) -> int:
         ...
-    def __init__(self, value: int) -> None:
+    def __init__(self, value: typing.SupportsInt | typing.SupportsIndex) -> None:
         ...
     def __int__(self) -> int:
         ...
@@ -89,7 +84,7 @@ class BinaryOp:
         ...
     def __repr__(self) -> str:
         ...
-    def __setstate__(self, state: int) -> None:
+    def __setstate__(self, state: typing.SupportsInt | typing.SupportsIndex) -> None:
         ...
     def __str__(self) -> str:
         ...
@@ -100,34 +95,25 @@ class BinaryOp:
     def value(self) -> int:
         ...
 class BitInit(TypedInit):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getAsString(self) -> str:
         ...
-    def getBit(self, arg0: int) -> Init:
+    def getBit(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> Init:
         ...
     def getValue(self) -> bool:
         ...
     def isConcrete(self) -> bool:
         ...
 class BitRecTy(RecTy):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getAsString(self) -> str:
         ...
     def typeIsConvertibleTo(self, arg0: RecTy) -> bool:
         ...
 class BitsInit(TypedInit):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def allInComplete(self) -> bool:
         ...
     def getAsString(self) -> str:
         ...
-    def getBit(self, arg0: int) -> Init:
+    def getBit(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> Init:
         ...
     def getNumBits(self) -> int:
         ...
@@ -136,9 +122,6 @@ class BitsInit(TypedInit):
     def isConcrete(self) -> bool:
         ...
 class BitsRecTy(RecTy):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getAsString(self) -> str:
         ...
     def getNumBits(self) -> int:
@@ -146,12 +129,9 @@ class BitsRecTy(RecTy):
     def typeIsConvertibleTo(self, arg0: RecTy) -> bool:
         ...
 class DagInit(TypedInit):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
+    def getArg(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> Init:
         ...
-    def getArg(self, arg0: int) -> Init:
-        ...
-    def getArgName(self, arg0: int) -> StringInit:
+    def getArgName(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> StringInit:
         ...
     def getArgNames(self) -> StringInitVector:
         ...
@@ -166,15 +146,9 @@ class DagInit(TypedInit):
     def getOperator(self) -> Init:
         ...
 class DagRecTy(RecTy):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getAsString(self) -> str:
         ...
 class DefInit(TypedInit):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getAsString(self) -> str:
         ...
     def getDef(self) -> Record:
@@ -182,20 +156,14 @@ class DefInit(TypedInit):
     def isConcrete(self) -> bool:
         ...
 class Expander:
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def __init__(self) -> None:
         ...
     def expand(self, arg0: SetTheory, arg1: Record) -> ...:
         ...
 class Init:
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getAsString(self) -> str:
         ...
-    def getBit(self, arg0: int) -> Init:
+    def getBit(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> Init:
         ...
     def getKind(self) -> ...:
         ...
@@ -281,9 +249,6 @@ class InitKind:
     IK_VarDefInit: typing.ClassVar[InitKind]  # value = <InitKind.IK_VarDefInit: 23>
     IK_VarInit: typing.ClassVar[InitKind]  # value = <InitKind.IK_VarInit: 20>
     __members__: typing.ClassVar[dict[str, InitKind]]  # value = {'IK_First': <InitKind.IK_First: 0>, 'IK_FirstTypedInit': <InitKind.IK_FirstTypedInit: 1>, 'IK_BitInit': <InitKind.IK_BitInit: 2>, 'IK_BitsInit': <InitKind.IK_BitsInit: 3>, 'IK_DagInit': <InitKind.IK_DagInit: 4>, 'IK_DefInit': <InitKind.IK_DefInit: 5>, 'IK_FieldInit': <InitKind.IK_FieldInit: 6>, 'IK_IntInit': <InitKind.IK_IntInit: 7>, 'IK_ListInit': <InitKind.IK_ListInit: 8>, 'IK_FirstOpInit': <InitKind.IK_FirstOpInit: 9>, 'IK_BinOpInit': <InitKind.IK_BinOpInit: 10>, 'IK_TernOpInit': <InitKind.IK_TernOpInit: 11>, 'IK_UnOpInit': <InitKind.IK_UnOpInit: 12>, 'IK_LastOpInit': <InitKind.IK_LastOpInit: 13>, 'IK_CondOpInit': <InitKind.IK_CondOpInit: 14>, 'IK_FoldOpInit': <InitKind.IK_FoldOpInit: 15>, 'IK_IsAOpInit': <InitKind.IK_IsAOpInit: 16>, 'IK_ExistsOpInit': <InitKind.IK_ExistsOpInit: 17>, 'IK_AnonymousNameInit': <InitKind.IK_AnonymousNameInit: 18>, 'IK_StringInit': <InitKind.IK_StringInit: 19>, 'IK_VarInit': <InitKind.IK_VarInit: 20>, 'IK_VarBitInit': <InitKind.IK_VarBitInit: 22>, 'IK_VarDefInit': <InitKind.IK_VarDefInit: 23>, 'IK_LastTypedInit': <InitKind.IK_LastTypedInit: 24>, 'IK_UnsetInit': <InitKind.IK_UnsetInit: 25>}
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def __eq__(self, other: typing.Any) -> bool:
         ...
     def __getstate__(self) -> int:
@@ -292,7 +257,7 @@ class InitKind:
         ...
     def __index__(self) -> int:
         ...
-    def __init__(self, value: int) -> None:
+    def __init__(self, value: typing.SupportsInt | typing.SupportsIndex) -> None:
         ...
     def __int__(self) -> int:
         ...
@@ -300,7 +265,7 @@ class InitKind:
         ...
     def __repr__(self) -> str:
         ...
-    def __setstate__(self, state: int) -> None:
+    def __setstate__(self, state: typing.SupportsInt | typing.SupportsIndex) -> None:
         ...
     def __str__(self) -> str:
         ...
@@ -312,9 +277,6 @@ class InitKind:
         ...
 class InitVector:
     __hash__: typing.ClassVar[None] = None
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def __bool__(self) -> bool:
         """
         Check whether the list is nonempty
@@ -324,7 +286,7 @@ class InitVector:
         Return true the container contains ``x``
         """
     @typing.overload
-    def __delitem__(self, arg0: int) -> None:
+    def __delitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> None:
         """
         Delete the list elements at index ``i``
         """
@@ -341,7 +303,7 @@ class InitVector:
         Retrieve list elements using a slice object
         """
     @typing.overload
-    def __getitem__(self, arg0: int) -> Init:
+    def __getitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> Init:
         ...
     @typing.overload
     def __init__(self) -> None:
@@ -352,9 +314,9 @@ class InitVector:
         Copy constructor
         """
     @typing.overload
-    def __init__(self, arg0: typing.Iterable) -> None:
+    def __init__(self, arg0: collections.abc.Iterable) -> None:
         ...
-    def __iter__(self) -> typing.Iterator[Init]:
+    def __iter__(self) -> collections.abc.Iterator[Init]:
         ...
     def __len__(self) -> int:
         ...
@@ -365,7 +327,7 @@ class InitVector:
         Return the canonical string representation of this list.
         """
     @typing.overload
-    def __setitem__(self, arg0: int, arg1: Init) -> None:
+    def __setitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex, arg1: Init) -> None:
         ...
     @typing.overload
     def __setitem__(self, arg0: slice, arg1: InitVector) -> None:
@@ -390,11 +352,11 @@ class InitVector:
         Extend the list by appending all the items in the given list
         """
     @typing.overload
-    def extend(self, L: typing.Iterable) -> None:
+    def extend(self, L: collections.abc.Iterable) -> None:
         """
         Extend the list by appending all the items in the given list
         """
-    def insert(self, i: int, x: Init) -> None:
+    def insert(self, i: typing.SupportsInt | typing.SupportsIndex, x: Init) -> None:
         """
         Insert an item at a given position.
         """
@@ -404,7 +366,7 @@ class InitVector:
         Remove and return the last item
         """
     @typing.overload
-    def pop(self, i: int) -> Init:
+    def pop(self, i: typing.SupportsInt | typing.SupportsIndex) -> Init:
         """
         Remove and return the item at index ``i``
         """
@@ -414,40 +376,31 @@ class InitVector:
         """
 class IntInit(TypedInit):
     @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
-    @staticmethod
-    def get(RK: RecordKeeper, Value: int) -> IntInit:
+    def get(RK: RecordKeeper, Value: typing.SupportsInt | typing.SupportsIndex) -> IntInit:
         ...
     def getAsString(self) -> str:
         ...
-    def getBit(self, arg0: int) -> Init:
+    def getBit(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> Init:
         ...
     def getValue(self) -> int:
         ...
     def isConcrete(self) -> bool:
         ...
 class IntRecTy(RecTy):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getAsString(self) -> str:
         ...
     def typeIsConvertibleTo(self, arg0: RecTy) -> bool:
         ...
 class ListInit(TypedInit):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def empty(self) -> bool:
         ...
     def getAsString(self) -> str:
         ...
-    def getBit(self, arg0: int) -> Init:
+    def getBit(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> Init:
         ...
-    def getElement(self, arg0: int) -> Init:
+    def getElement(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> Init:
         ...
-    def getElementAsRecord(self, arg0: int) -> Record:
+    def getElementAsRecord(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> Record:
         ...
     def getElementType(self) -> RecTy:
         ...
@@ -460,9 +413,6 @@ class ListInit(TypedInit):
     def size(self) -> int:
         ...
 class ListRecTy(RecTy):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getAsString(self) -> str:
         ...
     def getElementType(self) -> RecTy:
@@ -472,15 +422,9 @@ class ListRecTy(RecTy):
     def typeIsConvertibleTo(self, arg0: RecTy) -> bool:
         ...
 class OpInit(TypedInit):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getNumOperands(self) -> int:
         ...
 class RecTy:
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getAsString(self) -> str:
         ...
     def getRecTyKind(self) -> RecTyKind:
@@ -517,9 +461,6 @@ class RecTyKind:
     RecordRecTyKind: typing.ClassVar[RecTyKind]  # value = <RecTyKind.RecordRecTyKind: 6>
     StringRecTyKind: typing.ClassVar[RecTyKind]  # value = <RecTyKind.StringRecTyKind: 3>
     __members__: typing.ClassVar[dict[str, RecTyKind]]  # value = {'BitRecTyKind': <RecTyKind.BitRecTyKind: 0>, 'BitsRecTyKind': <RecTyKind.BitsRecTyKind: 1>, 'IntRecTyKind': <RecTyKind.IntRecTyKind: 2>, 'StringRecTyKind': <RecTyKind.StringRecTyKind: 3>, 'ListRecTyKind': <RecTyKind.ListRecTyKind: 4>, 'DagRecTyKind': <RecTyKind.DagRecTyKind: 5>, 'RecordRecTyKind': <RecTyKind.RecordRecTyKind: 6>}
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def __eq__(self, other: typing.Any) -> bool:
         ...
     def __getstate__(self) -> int:
@@ -528,7 +469,7 @@ class RecTyKind:
         ...
     def __index__(self) -> int:
         ...
-    def __init__(self, value: int) -> None:
+    def __init__(self, value: typing.SupportsInt | typing.SupportsIndex) -> None:
         ...
     def __int__(self) -> int:
         ...
@@ -536,7 +477,7 @@ class RecTyKind:
         ...
     def __repr__(self) -> str:
         ...
-    def __setstate__(self, state: int) -> None:
+    def __setstate__(self, state: typing.SupportsInt | typing.SupportsIndex) -> None:
         ...
     def __str__(self) -> str:
         ...
@@ -547,9 +488,6 @@ class RecTyKind:
     def value(self) -> int:
         ...
 class Record:
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getDefInit(self) -> DefInit:
         ...
     def getFieldLoc(self, FieldName: str) -> SMLoc:
@@ -600,9 +538,6 @@ class Record:
     def isClass(self) -> bool:
         ...
 class RecordKeeper:
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def ConstructRecord(self, Proto: Record, TemplateArgs: dict) -> Record:
         ...
     def __init__(self) -> None:
@@ -627,9 +562,6 @@ class RecordKeeper:
     def getInputFilename(self) -> str:
         ...
 class RecordMap:
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def __bool__(self) -> bool:
         """
         Check whether the map is nonempty
@@ -646,7 +578,7 @@ class RecordMap:
         ...
     def __init__(self) -> None:
         ...
-    def __iter__(self) -> typing.Iterator[str]:
+    def __iter__(self) -> collections.abc.Iterator[str]:
         ...
     def __len__(self) -> int:
         ...
@@ -663,9 +595,6 @@ class RecordMap:
     def values(self) -> typing.ValuesView:
         ...
 class RecordRecTy(RecTy):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getAsString(self) -> str:
         ...
     def getClasses(self) -> RecordVector:
@@ -677,9 +606,6 @@ class RecordRecTy(RecTy):
     def typeIsConvertibleTo(self, arg0: RecTy) -> bool:
         ...
 class RecordVal:
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getName(self) -> str:
         ...
     def getNameInit(self) -> Init:
@@ -695,15 +621,12 @@ class RecordVal:
     def isUsed(self) -> bool:
         ...
 class RecordValVector:
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def __bool__(self) -> bool:
         """
         Check whether the list is nonempty
         """
     @typing.overload
-    def __delitem__(self, arg0: int) -> None:
+    def __delitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> None:
         """
         Delete the list elements at index ``i``
         """
@@ -718,7 +641,7 @@ class RecordValVector:
         Retrieve list elements using a slice object
         """
     @typing.overload
-    def __getitem__(self, arg0: int) -> RecordVal:
+    def __getitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> RecordVal:
         ...
     @typing.overload
     def __init__(self) -> None:
@@ -729,14 +652,14 @@ class RecordValVector:
         Copy constructor
         """
     @typing.overload
-    def __init__(self, arg0: typing.Iterable) -> None:
+    def __init__(self, arg0: collections.abc.Iterable) -> None:
         ...
-    def __iter__(self) -> typing.Iterator[RecordVal]:
+    def __iter__(self) -> collections.abc.Iterator[RecordVal]:
         ...
     def __len__(self) -> int:
         ...
     @typing.overload
-    def __setitem__(self, arg0: int, arg1: RecordVal) -> None:
+    def __setitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex, arg1: RecordVal) -> None:
         ...
     @typing.overload
     def __setitem__(self, arg0: slice, arg1: RecordValVector) -> None:
@@ -757,11 +680,11 @@ class RecordValVector:
         Extend the list by appending all the items in the given list
         """
     @typing.overload
-    def extend(self, L: typing.Iterable) -> None:
+    def extend(self, L: collections.abc.Iterable) -> None:
         """
         Extend the list by appending all the items in the given list
         """
-    def insert(self, i: int, x: RecordVal) -> None:
+    def insert(self, i: typing.SupportsInt | typing.SupportsIndex, x: RecordVal) -> None:
         """
         Insert an item at a given position.
         """
@@ -771,15 +694,12 @@ class RecordValVector:
         Remove and return the last item
         """
     @typing.overload
-    def pop(self, i: int) -> RecordVal:
+    def pop(self, i: typing.SupportsInt | typing.SupportsIndex) -> RecordVal:
         """
         Remove and return the item at index ``i``
         """
 class RecordVector:
     __hash__: typing.ClassVar[None] = None
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def __bool__(self) -> bool:
         """
         Check whether the list is nonempty
@@ -789,7 +709,7 @@ class RecordVector:
         Return true the container contains ``x``
         """
     @typing.overload
-    def __delitem__(self, arg0: int) -> None:
+    def __delitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> None:
         """
         Delete the list elements at index ``i``
         """
@@ -806,7 +726,7 @@ class RecordVector:
         Retrieve list elements using a slice object
         """
     @typing.overload
-    def __getitem__(self, arg0: int) -> Record:
+    def __getitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> Record:
         ...
     @typing.overload
     def __init__(self) -> None:
@@ -817,9 +737,9 @@ class RecordVector:
         Copy constructor
         """
     @typing.overload
-    def __init__(self, arg0: typing.Iterable) -> None:
+    def __init__(self, arg0: collections.abc.Iterable) -> None:
         ...
-    def __iter__(self) -> typing.Iterator[Record]:
+    def __iter__(self) -> collections.abc.Iterator[Record]:
         ...
     def __len__(self) -> int:
         ...
@@ -830,7 +750,7 @@ class RecordVector:
         Return the canonical string representation of this list.
         """
     @typing.overload
-    def __setitem__(self, arg0: int, arg1: Record) -> None:
+    def __setitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex, arg1: Record) -> None:
         ...
     @typing.overload
     def __setitem__(self, arg0: slice, arg1: RecordVector) -> None:
@@ -855,11 +775,11 @@ class RecordVector:
         Extend the list by appending all the items in the given list
         """
     @typing.overload
-    def extend(self, L: typing.Iterable) -> None:
+    def extend(self, L: collections.abc.Iterable) -> None:
         """
         Extend the list by appending all the items in the given list
         """
-    def insert(self, i: int, x: Record) -> None:
+    def insert(self, i: typing.SupportsInt | typing.SupportsIndex, x: Record) -> None:
         """
         Insert an item at a given position.
         """
@@ -869,7 +789,7 @@ class RecordVector:
         Remove and return the last item
         """
     @typing.overload
-    def pop(self, i: int) -> Record:
+    def pop(self, i: typing.SupportsInt | typing.SupportsIndex) -> Record:
         """
         Remove and return the item at index ``i``
         """
@@ -878,18 +798,12 @@ class RecordVector:
         Remove the first item from the list whose value is x. It is an error if there is no such item.
         """
 class SMLoc:
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getPointer(self) -> str:
         ...
     def isValid(self) -> bool:
         ...
 class SMLocVector:
     __hash__: typing.ClassVar[None] = None
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def __bool__(self) -> bool:
         """
         Check whether the list is nonempty
@@ -899,7 +813,7 @@ class SMLocVector:
         Return true the container contains ``x``
         """
     @typing.overload
-    def __delitem__(self, arg0: int) -> None:
+    def __delitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> None:
         """
         Delete the list elements at index ``i``
         """
@@ -916,7 +830,7 @@ class SMLocVector:
         Retrieve list elements using a slice object
         """
     @typing.overload
-    def __getitem__(self, arg0: int) -> SMLoc:
+    def __getitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> SMLoc:
         ...
     @typing.overload
     def __init__(self) -> None:
@@ -927,16 +841,16 @@ class SMLocVector:
         Copy constructor
         """
     @typing.overload
-    def __init__(self, arg0: typing.Iterable) -> None:
+    def __init__(self, arg0: collections.abc.Iterable) -> None:
         ...
-    def __iter__(self) -> typing.Iterator[SMLoc]:
+    def __iter__(self) -> collections.abc.Iterator[SMLoc]:
         ...
     def __len__(self) -> int:
         ...
     def __ne__(self, arg0: SMLocVector) -> bool:
         ...
     @typing.overload
-    def __setitem__(self, arg0: int, arg1: SMLoc) -> None:
+    def __setitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex, arg1: SMLoc) -> None:
         ...
     @typing.overload
     def __setitem__(self, arg0: slice, arg1: SMLocVector) -> None:
@@ -961,11 +875,11 @@ class SMLocVector:
         Extend the list by appending all the items in the given list
         """
     @typing.overload
-    def extend(self, L: typing.Iterable) -> None:
+    def extend(self, L: collections.abc.Iterable) -> None:
         """
         Extend the list by appending all the items in the given list
         """
-    def insert(self, i: int, x: SMLoc) -> None:
+    def insert(self, i: typing.SupportsInt | typing.SupportsIndex, x: SMLoc) -> None:
         """
         Insert an item at a given position.
         """
@@ -975,7 +889,7 @@ class SMLocVector:
         Remove and return the last item
         """
     @typing.overload
-    def pop(self, i: int) -> SMLoc:
+    def pop(self, i: typing.SupportsInt | typing.SupportsIndex) -> SMLoc:
         """
         Remove and return the item at index ``i``
         """
@@ -984,13 +898,8 @@ class SMLocVector:
         Remove the first item from the list whose value is x. It is an error if there is no such item.
         """
 class SMRange:
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
+    pass
 class SetTheory:
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def __init__(self) -> None:
         ...
     def addExpander(self, arg0: typing.Any, *args, **kwargs) -> None:
@@ -1010,9 +919,6 @@ class StringFormat:
     SF_Code: typing.ClassVar[StringFormat]  # value = <StringFormat.SF_Code: 1>
     SF_String: typing.ClassVar[StringFormat]  # value = <StringFormat.SF_String: 0>
     __members__: typing.ClassVar[dict[str, StringFormat]]  # value = {'SF_String': <StringFormat.SF_String: 0>, 'SF_Code': <StringFormat.SF_Code: 1>}
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def __eq__(self, other: typing.Any) -> bool:
         ...
     def __getstate__(self) -> int:
@@ -1021,7 +927,7 @@ class StringFormat:
         ...
     def __index__(self) -> int:
         ...
-    def __init__(self, value: int) -> None:
+    def __init__(self, value: typing.SupportsInt | typing.SupportsIndex) -> None:
         ...
     def __int__(self) -> int:
         ...
@@ -1029,7 +935,7 @@ class StringFormat:
         ...
     def __repr__(self) -> str:
         ...
-    def __setstate__(self, state: int) -> None:
+    def __setstate__(self, state: typing.SupportsInt | typing.SupportsIndex) -> None:
         ...
     def __str__(self) -> str:
         ...
@@ -1040,9 +946,6 @@ class StringFormat:
     def value(self) -> int:
         ...
 class StringInit(TypedInit):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getAsString(self) -> str:
         ...
     def getAsUnquotedString(self) -> str:
@@ -1055,9 +958,6 @@ class StringInit(TypedInit):
         ...
 class StringInitVector:
     __hash__: typing.ClassVar[None] = None
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def __bool__(self) -> bool:
         """
         Check whether the list is nonempty
@@ -1067,7 +967,7 @@ class StringInitVector:
         Return true the container contains ``x``
         """
     @typing.overload
-    def __delitem__(self, arg0: int) -> None:
+    def __delitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> None:
         """
         Delete the list elements at index ``i``
         """
@@ -1084,7 +984,7 @@ class StringInitVector:
         Retrieve list elements using a slice object
         """
     @typing.overload
-    def __getitem__(self, arg0: int) -> StringInit:
+    def __getitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> StringInit:
         ...
     @typing.overload
     def __init__(self) -> None:
@@ -1095,9 +995,9 @@ class StringInitVector:
         Copy constructor
         """
     @typing.overload
-    def __init__(self, arg0: typing.Iterable) -> None:
+    def __init__(self, arg0: collections.abc.Iterable) -> None:
         ...
-    def __iter__(self) -> typing.Iterator[StringInit]:
+    def __iter__(self) -> collections.abc.Iterator[StringInit]:
         ...
     def __len__(self) -> int:
         ...
@@ -1108,7 +1008,7 @@ class StringInitVector:
         Return the canonical string representation of this list.
         """
     @typing.overload
-    def __setitem__(self, arg0: int, arg1: StringInit) -> None:
+    def __setitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex, arg1: StringInit) -> None:
         ...
     @typing.overload
     def __setitem__(self, arg0: slice, arg1: StringInitVector) -> None:
@@ -1133,11 +1033,11 @@ class StringInitVector:
         Extend the list by appending all the items in the given list
         """
     @typing.overload
-    def extend(self, L: typing.Iterable) -> None:
+    def extend(self, L: collections.abc.Iterable) -> None:
         """
         Extend the list by appending all the items in the given list
         """
-    def insert(self, i: int, x: StringInit) -> None:
+    def insert(self, i: typing.SupportsInt | typing.SupportsIndex, x: StringInit) -> None:
         """
         Insert an item at a given position.
         """
@@ -1147,7 +1047,7 @@ class StringInitVector:
         Remove and return the last item
         """
     @typing.overload
-    def pop(self, i: int) -> StringInit:
+    def pop(self, i: typing.SupportsInt | typing.SupportsIndex) -> StringInit:
         """
         Remove and return the item at index ``i``
         """
@@ -1156,18 +1056,12 @@ class StringInitVector:
         Remove the first item from the list whose value is x. It is an error if there is no such item.
         """
 class StringRecTy(RecTy):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getAsString(self) -> str:
         ...
     def typeIsConvertibleTo(self, arg0: RecTy) -> bool:
         ...
 class StringVector:
     __hash__: typing.ClassVar[None] = None
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def __bool__(self) -> bool:
         """
         Check whether the list is nonempty
@@ -1177,7 +1071,7 @@ class StringVector:
         Return true the container contains ``x``
         """
     @typing.overload
-    def __delitem__(self, arg0: int) -> None:
+    def __delitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> None:
         """
         Delete the list elements at index ``i``
         """
@@ -1194,7 +1088,7 @@ class StringVector:
         Retrieve list elements using a slice object
         """
     @typing.overload
-    def __getitem__(self, arg0: int) -> str:
+    def __getitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> str:
         ...
     @typing.overload
     def __init__(self) -> None:
@@ -1205,9 +1099,9 @@ class StringVector:
         Copy constructor
         """
     @typing.overload
-    def __init__(self, arg0: typing.Iterable) -> None:
+    def __init__(self, arg0: collections.abc.Iterable) -> None:
         ...
-    def __iter__(self) -> typing.Iterator[str]:
+    def __iter__(self) -> collections.abc.Iterator[str]:
         ...
     def __len__(self) -> int:
         ...
@@ -1218,7 +1112,7 @@ class StringVector:
         Return the canonical string representation of this list.
         """
     @typing.overload
-    def __setitem__(self, arg0: int, arg1: str) -> None:
+    def __setitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex, arg1: str) -> None:
         ...
     @typing.overload
     def __setitem__(self, arg0: slice, arg1: StringVector) -> None:
@@ -1243,11 +1137,11 @@ class StringVector:
         Extend the list by appending all the items in the given list
         """
     @typing.overload
-    def extend(self, L: typing.Iterable) -> None:
+    def extend(self, L: collections.abc.Iterable) -> None:
         """
         Extend the list by appending all the items in the given list
         """
-    def insert(self, i: int, x: str) -> None:
+    def insert(self, i: typing.SupportsInt | typing.SupportsIndex, x: str) -> None:
         """
         Insert an item at a given position.
         """
@@ -1257,7 +1151,7 @@ class StringVector:
         Remove and return the last item
         """
     @typing.overload
-    def pop(self, i: int) -> str:
+    def pop(self, i: typing.SupportsInt | typing.SupportsIndex) -> str:
         """
         Remove and return the item at index ``i``
         """
@@ -1266,15 +1160,12 @@ class StringVector:
         Remove the first item from the list whose value is x. It is an error if there is no such item.
         """
 class SuperClassVector:
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def __bool__(self) -> bool:
         """
         Check whether the list is nonempty
         """
     @typing.overload
-    def __delitem__(self, arg0: int) -> None:
+    def __delitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> None:
         """
         Delete the list elements at index ``i``
         """
@@ -1289,7 +1180,7 @@ class SuperClassVector:
         Retrieve list elements using a slice object
         """
     @typing.overload
-    def __getitem__(self, arg0: int) -> tuple[Record, SMRange]:
+    def __getitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> tuple[Record, SMRange]:
         ...
     @typing.overload
     def __init__(self) -> None:
@@ -1300,14 +1191,14 @@ class SuperClassVector:
         Copy constructor
         """
     @typing.overload
-    def __init__(self, arg0: typing.Iterable) -> None:
+    def __init__(self, arg0: collections.abc.Iterable) -> None:
         ...
-    def __iter__(self) -> typing.Iterator[tuple[Record, SMRange]]:
+    def __iter__(self) -> collections.abc.Iterator[tuple[Record, SMRange]]:
         ...
     def __len__(self) -> int:
         ...
     @typing.overload
-    def __setitem__(self, arg0: int, arg1: tuple[Record, SMRange]) -> None:
+    def __setitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex, arg1: tuple[Record, SMRange]) -> None:
         ...
     @typing.overload
     def __setitem__(self, arg0: slice, arg1: SuperClassVector) -> None:
@@ -1328,11 +1219,11 @@ class SuperClassVector:
         Extend the list by appending all the items in the given list
         """
     @typing.overload
-    def extend(self, L: typing.Iterable) -> None:
+    def extend(self, L: collections.abc.Iterable) -> None:
         """
         Extend the list by appending all the items in the given list
         """
-    def insert(self, i: int, x: tuple[Record, SMRange]) -> None:
+    def insert(self, i: typing.SupportsInt | typing.SupportsIndex, x: tuple[Record, SMRange]) -> None:
         """
         Insert an item at a given position.
         """
@@ -1342,14 +1233,11 @@ class SuperClassVector:
         Remove and return the last item
         """
     @typing.overload
-    def pop(self, i: int) -> tuple[Record, SMRange]:
+    def pop(self, i: typing.SupportsInt | typing.SupportsIndex) -> tuple[Record, SMRange]:
         """
         Remove and return the item at index ``i``
         """
 class TernOpInit(OpInit):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getLHS(self) -> Init:
         ...
     def getMHS(self) -> Init:
@@ -1360,17 +1248,11 @@ class TernOpInit(OpInit):
         ...
 class TypedInit(Init):
     @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
-    @staticmethod
     def classof(arg0: Init) -> bool:
         ...
     def getType(self) -> RecTy:
         ...
 class UnOpInit(OpInit):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getOpcode(self) -> UnaryOp:
         ...
     def getOperand(self) -> Init:
@@ -1393,17 +1275,14 @@ class UnaryOp:
     
       GETDAGOP
     """
-    CAST: typing.ClassVar[UnaryOp]  # value = <UnaryOp.CAST: 0>
-    EMPTY: typing.ClassVar[UnaryOp]  # value = <UnaryOp.EMPTY: 5>
-    GETDAGOP: typing.ClassVar[UnaryOp]  # value = <UnaryOp.GETDAGOP: 6>
-    HEAD: typing.ClassVar[UnaryOp]  # value = <UnaryOp.HEAD: 2>
-    NOT: typing.ClassVar[UnaryOp]  # value = <UnaryOp.NOT: 1>
-    SIZE: typing.ClassVar[UnaryOp]  # value = <UnaryOp.SIZE: 4>
-    TAIL: typing.ClassVar[UnaryOp]  # value = <UnaryOp.TAIL: 3>
-    __members__: typing.ClassVar[dict[str, UnaryOp]]  # value = {'CAST': <UnaryOp.CAST: 0>, 'NOT': <UnaryOp.NOT: 1>, 'HEAD': <UnaryOp.HEAD: 2>, 'TAIL': <UnaryOp.TAIL: 3>, 'SIZE': <UnaryOp.SIZE: 4>, 'EMPTY': <UnaryOp.EMPTY: 5>, 'GETDAGOP': <UnaryOp.GETDAGOP: 6>}
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
+    CAST: typing.ClassVar[UnaryOp]  # value = <UnaryOp.CAST: 2>
+    EMPTY: typing.ClassVar[UnaryOp]  # value = <UnaryOp.EMPTY: 7>
+    GETDAGOP: typing.ClassVar[UnaryOp]  # value = <UnaryOp.GETDAGOP: 8>
+    HEAD: typing.ClassVar[UnaryOp]  # value = <UnaryOp.HEAD: 4>
+    NOT: typing.ClassVar[UnaryOp]  # value = <UnaryOp.NOT: 3>
+    SIZE: typing.ClassVar[UnaryOp]  # value = <UnaryOp.SIZE: 6>
+    TAIL: typing.ClassVar[UnaryOp]  # value = <UnaryOp.TAIL: 5>
+    __members__: typing.ClassVar[dict[str, UnaryOp]]  # value = {'CAST': <UnaryOp.CAST: 2>, 'NOT': <UnaryOp.NOT: 3>, 'HEAD': <UnaryOp.HEAD: 4>, 'TAIL': <UnaryOp.TAIL: 5>, 'SIZE': <UnaryOp.SIZE: 6>, 'EMPTY': <UnaryOp.EMPTY: 7>, 'GETDAGOP': <UnaryOp.GETDAGOP: 8>}
     def __eq__(self, other: typing.Any) -> bool:
         ...
     def __getstate__(self) -> int:
@@ -1412,7 +1291,7 @@ class UnaryOp:
         ...
     def __index__(self) -> int:
         ...
-    def __init__(self, value: int) -> None:
+    def __init__(self, value: typing.SupportsInt | typing.SupportsIndex) -> None:
         ...
     def __int__(self) -> int:
         ...
@@ -1420,7 +1299,7 @@ class UnaryOp:
         ...
     def __repr__(self) -> str:
         ...
-    def __setstate__(self, state: int) -> None:
+    def __setstate__(self, state: typing.SupportsInt | typing.SupportsIndex) -> None:
         ...
     def __str__(self) -> str:
         ...
@@ -1431,15 +1310,9 @@ class UnaryOp:
     def value(self) -> int:
         ...
 class UnsetInit(Init):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getAsString(self) -> str:
         ...
 class VarBitInit(TypedInit):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getAsString(self) -> str:
         ...
     def getBitNum(self) -> int:
@@ -1447,9 +1320,6 @@ class VarBitInit(TypedInit):
     def getBitVar(self) -> Init:
         ...
 class VarInit(TypedInit):
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
     def getAsString(self) -> str:
         ...
     def getName(self) -> str:
