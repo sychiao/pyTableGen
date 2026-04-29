@@ -68,8 +68,10 @@ def main() -> int:
     )
     print(f"  parsed {len(rk)} defs\n")
 
-    gpr = rk.get("GPR")
-    if gpr is None:
+    # M7: module-style attribute access on the keeper.
+    try:
+        gpr = rk.GPR
+    except AttributeError:
         print("error: GPR not found in parsed records", file=sys.stderr)
         return 1
     if not gpr.is_a("RegisterClass"):

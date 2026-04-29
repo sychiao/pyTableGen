@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import keyword
 import os
 import tempfile
 from types import MappingProxyType
-from typing import Any, Iterator, Mapping
+from typing import Any, Iterator, Mapping, TypeVar
 
 from . import _convert, binding
 
 
 __all__ = ["RecordKeeper", "Record", "Class"]
+
+
+_RecordT = TypeVar("_RecordT", bound="Record")
 
 
 class RecordKeeper:
@@ -122,6 +126,30 @@ class RecordKeeper:
         for raw in raws:
             yield self._record_for(raw)
 
+    def __getattr__(self, name: str) -> Any:
+        # __getattr__ only fires after normal lookup misses, so methods like
+        # `parse`, `get`, `defs` still take precedence. A def or class named
+        # the same as a method is reachable via .get() / .get_class().
+        if name.startswith("_"):
+            raise AttributeError(name)
+        rec = self._raw.getDef(name)
+        if rec is not None:
+            return self._record_for(rec)
+        cls = self._raw.getClass(name)
+        if cls is not None:
+            return self._class_for(cls)
+        raise AttributeError(name)
+
+    def __dir__(self) -> list[str]:
+        names = list(super().__dir__())
+        for n in self._raw.getDefs().keys():
+            if n.isidentifier() and not keyword.iskeyword(n):
+                names.append(n)
+        for n in self._raw.getClasses().keys():
+            if n.isidentifier() and not keyword.iskeyword(n):
+                names.append(n)
+        return names
+
     def _record_for(self, raw: Any) -> "Record":
         name = raw.getName()
         rec = self._records.get(name)
@@ -196,8 +224,10 @@ class Record:
             )
         return self._raw.isSubClassOf(base)
 
-    def cast(self, _cls: Any) -> "Record":
-        return self
+    def cast(self, cls: type[_RecordT]) -> _RecordT:
+        # Runtime no-op; the generic signature lets type checkers narrow the
+        # returned Record to a user-declared subclass produced by stubgen.
+        return self  # type: ignore[return-value]
 
     def to_dict(self) -> dict[str, Any]:
         return dict(self.fields)
