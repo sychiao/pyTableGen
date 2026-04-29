@@ -1,16 +1,24 @@
 """Generate `.pyi` stubs from a parsed RecordKeeper.
 
-The output is a Python type-checker hint file: every TableGen `class C`
-becomes a Python `class C(Bases)` with field annotations, and every TD
-`def D : Cls<...>` becomes a module-level `D: Cls` declaration. Combined
-with M7's `RecordKeeper.__getattr__`, this lets `rk.GPR.Namespace`
-autocomplete in editors / get narrowed to `str` by mypy / pyright.
+The output has three layers:
 
-The runtime behavior is unchanged — stubs are pure typing aid.
+1. One `class C(Bases): <field annotations>` per TD class — this is the
+   shape used to narrow records ("a Record of class GPRRegisterClass has
+   `Width: int`, `Namespace: str`, ...").
+2. Module-level `D: Cls` annotations — typed views of every `def D` if
+   the user accesses defs at module level.
+3. A typed `Module(RecordKeeper)` subclass that mirrors what M7 exposes
+   on a `RecordKeeper` instance: per-name `rk.GPR` / `rk.RegisterClass`
+   attributes, plus `@overload`s on `get(...)` and `get_class(...)` so
+   keys that aren't valid Python identifiers (e.g. `"and"`, `"123abc"`)
+   still narrow.
+
+Runtime behavior is unchanged — stubs are pure typing aid.
 """
 
 from __future__ import annotations
 
+import collections
 import keyword
 from typing import Any, Iterable
 
@@ -35,8 +43,9 @@ def stubgen(rk: RecordKeeper, *, header: str = "") -> str:
             '"""Auto-generated TableGen stub. Do not edit."""',
             "from __future__ import annotations",
             "",
-            "from tablegen import Bits, Class, Dag, Op, Record, VarRef",
-            "from typing import Any",
+            "from typing import Any, Literal, overload",
+            "",
+            "from tablegen import Bits, Class, Dag, Op, Record, RecordKeeper, VarRef",
             "",
         ]
     )
@@ -57,6 +66,8 @@ def stubgen(rk: RecordKeeper, *, header: str = "") -> str:
             if line is not None:
                 lines.append(line)
         lines.append("")
+
+    lines.extend(_emit_module(defs, classes, emitted))
 
     return "\n".join(lines)
 
@@ -121,16 +132,104 @@ def _emit_def(rec: Record, emitted: set[str]) -> str | None:
     name = rec.NAME
     if not _is_emit_safe(name):
         return None
+    return f"{name}: {_most_specific_emitted_base(rec, emitted)}"
+
+
+def _most_specific_emitted_base(rec: Record, emitted: set[str]) -> str:
     # `getSuperClasses()` is base-first, derived-last; pick the most
-    # specific emitted class so `def Bar : Derived<...>` annotates as
+    # specific emitted class so `def Bar : Derived<...>` resolves to
     # `Derived` rather than the (also-true) `Base`.
-    bases = rec.bases
-    cls_name = "Record"
-    for b in reversed(bases):
+    for b in reversed(rec.bases):
         if _is_emit_safe(b.NAME) and b.NAME in emitted:
-            cls_name = b.NAME
-            break
-    return f"{name}: {cls_name}"
+            return b.NAME
+    return "Record"
+
+
+def _emit_module(
+    defs: list[Record],
+    classes: list[Class],
+    emitted: set[str],
+) -> list[str]:
+    """Emit the typed `Module(RecordKeeper)` subclass.
+
+    Mirrors the runtime surface of a parsed RecordKeeper:
+      - identifier-friendly def + class names become attributes (so
+        `rk.GPR` / `rk.RegisterClass` narrow at the type level)
+      - `get` / `get_class` get one `@overload` per most-specific class
+        (or one for class names) using `Literal[...]`, so non-identifier
+        names like `"and"` / `"123abc"` are still narrowed
+    """
+    lines = ["class Module(RecordKeeper):"]
+    body_started = False
+
+    # 1. def-name attributes (record-side narrowing)
+    for rec in defs:
+        if not _is_emit_safe(rec.NAME):
+            continue
+        cls_name = _most_specific_emitted_base(rec, emitted)
+        lines.append(f"    {rec.NAME}: {cls_name}")
+        body_started = True
+
+    # 2. class-name attributes (Class-wrapper narrowing)
+    for cls in classes:
+        if cls.NAME in emitted and _is_emit_safe(cls.NAME):
+            lines.append(f"    {cls.NAME}: Class")
+            body_started = True
+
+    # 3. get() overloads grouped by most-specific class
+    by_cls: dict[str, list[str]] = collections.defaultdict(list)
+    for rec in defs:
+        cls_name = _most_specific_emitted_base(rec, emitted)
+        by_cls[cls_name].append(rec.NAME)
+
+    if by_cls:
+        if body_started:
+            lines.append("")
+        for cls_name in sorted(by_cls):
+            names = sorted(by_cls[cls_name])
+            literal = _format_literal(names)
+            lines.append("    @overload")
+            lines.append(
+                f"    def get(self, key: {literal}) -> {cls_name} | None: ..."
+            )
+        lines.append("    @overload")
+        lines.append(
+            "    def get(self, key: str, default: Any = None) -> Record | None: ..."
+        )
+        body_started = True
+
+    # 4. get_class() overloads
+    class_names = sorted(c.NAME for c in classes if c.NAME in emitted)
+    if class_names:
+        if body_started:
+            lines.append("")
+        literal = _format_literal(class_names)
+        lines.append("    @overload")
+        lines.append(
+            f"    def get_class(self, key: {literal}) -> Class: ..."
+        )
+        lines.append("    @overload")
+        lines.append("    def get_class(self, key: str) -> Class | None: ...")
+        body_started = True
+
+    if not body_started:
+        lines.append("    pass")
+
+    return lines
+
+
+def _format_literal(names: list[str]) -> str:
+    """Format `Literal[...]`. Wraps long lists across lines for readability."""
+    if not names:
+        return "Literal[()]"  # never used in practice
+    rendered = [repr(n) for n in names]
+    one_line = "Literal[" + ", ".join(rendered) + "]"
+    # Pyright copes fine with very long single-line Literals; only wrap
+    # past a generous threshold so test fixtures stay diffable.
+    if len(one_line) <= 200:
+        return one_line
+    inner = ",\n        ".join(rendered)
+    return f"Literal[\n        {inner},\n    ]"
 
 
 def _format_type(t: Any) -> str:

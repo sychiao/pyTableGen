@@ -111,8 +111,146 @@ def test_stub_skips_non_identifier_names() -> None:
 
 def test_stub_imports_friendly_api(keeper: tg.RecordKeeper) -> None:
     src = tg.stubgen(keeper)
-    assert "from tablegen import Bits, Class, Dag, Op, Record, VarRef" in src
+    assert (
+        "from tablegen import Bits, Class, Dag, Op, Record, RecordKeeper, VarRef"
+        in src
+    )
+    assert "from typing import Any, Literal, overload" in src
     assert "from __future__ import annotations" in src
+
+
+def _module_class(tree: ast.Module) -> ast.ClassDef:
+    for n in tree.body:
+        if isinstance(n, ast.ClassDef) and n.name == "Module":
+            return n
+    raise AssertionError("Module class not found in stub")
+
+
+def _module_attrs(tree: ast.Module) -> dict[str, str]:
+    mod = _module_class(tree)
+    return {
+        n.target.id: ast.unparse(n.annotation)
+        for n in mod.body
+        if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)
+    }
+
+
+def _module_overload_groups(
+    tree: ast.Module, method: str
+) -> list[tuple[list[str], str]]:
+    """Return list of (literal_keys, return_type_str) for each @overload."""
+    mod = _module_class(tree)
+    out: list[tuple[list[str], str]] = []
+    for n in mod.body:
+        if not (
+            isinstance(n, ast.FunctionDef)
+            and n.name == method
+            and any(
+                isinstance(d, ast.Name) and d.id == "overload"
+                for d in n.decorator_list
+            )
+        ):
+            continue
+        # the second positional arg is `key`; its annotation is the Literal
+        # (or `str` for the fallback overload)
+        if len(n.args.args) < 2:
+            continue
+        key_ann = n.args.args[1].annotation
+        if isinstance(key_ann, ast.Subscript) and (
+            (isinstance(key_ann.value, ast.Name) and key_ann.value.id == "Literal")
+        ):
+            slc = key_ann.slice
+            elts = slc.elts if isinstance(slc, ast.Tuple) else [slc]
+            keys = [e.value for e in elts if isinstance(e, ast.Constant)]
+        else:
+            keys = []  # the fallback `key: str` overload
+        ret = ast.unparse(n.returns) if n.returns else ""
+        out.append((keys, ret))
+    return out
+
+
+def test_module_has_def_attrs(keeper: tg.RecordKeeper) -> None:
+    tree = _ast(tg.stubgen(keeper))
+    attrs = _module_attrs(tree)
+    assert attrs["Foo"] == "Base"
+    assert attrs["Bar"] == "Derived"
+    assert attrs["R0"] == "Reg"
+
+
+def test_module_has_class_attrs(keeper: tg.RecordKeeper) -> None:
+    tree = _ast(tg.stubgen(keeper))
+    attrs = _module_attrs(tree)
+    assert attrs["Base"] == "Class"
+    assert attrs["Derived"] == "Class"
+    assert attrs["Reg"] == "Class"
+
+
+def test_module_get_overloads_grouped_by_class(
+    keeper: tg.RecordKeeper,
+) -> None:
+    tree = _ast(tg.stubgen(keeper))
+    groups = _module_overload_groups(tree, "get")
+    # Map class -> set of names from all literal-keyed overloads.
+    by_cls: dict[str, set[str]] = {}
+    for keys, ret in groups:
+        if not keys:
+            continue
+        cls = ret.removesuffix(" | None")
+        by_cls.setdefault(cls, set()).update(keys)
+    assert by_cls.get("Base") == {"Foo"}
+    assert by_cls.get("Derived") == {"Bar", "Baz"}
+    assert {"Op", "R0", "R1"} <= by_cls.get("Reg", set())
+
+
+def test_module_get_has_str_fallback(keeper: tg.RecordKeeper) -> None:
+    tree = _ast(tg.stubgen(keeper))
+    groups = _module_overload_groups(tree, "get")
+    # Last overload should be the str fallback returning `Record | None`.
+    keys, ret = groups[-1]
+    assert keys == []
+    assert ret == "Record | None"
+
+
+def test_module_get_class_overloads(keeper: tg.RecordKeeper) -> None:
+    tree = _ast(tg.stubgen(keeper))
+    groups = _module_overload_groups(tree, "get_class")
+    literal_keys: list[str] = []
+    for keys, _ret in groups:
+        literal_keys.extend(keys)
+    assert {"Base", "Derived", "Reg"} <= set(literal_keys)
+
+
+def test_module_inherits_recordkeeper(keeper: tg.RecordKeeper) -> None:
+    tree = _ast(tg.stubgen(keeper))
+    mod = _module_class(tree)
+    bases = [ast.unparse(b) for b in mod.bases]
+    assert bases == ["RecordKeeper"]
+
+
+def test_module_handles_keyword_named_def() -> None:
+    rk = tg.RecordKeeper.parse_string(
+        """
+        class Op { int X = 0; }
+        def "and" : Op;
+        def "or" : Op;
+        def regular : Op;
+        """
+    )
+    tree = _ast(tg.stubgen(rk))
+    # `and` / `or` are not valid Python identifiers, so they don't appear
+    # as Module attributes — but they must still be reachable via get()'s
+    # Literal overload so `rk.get("and")` narrows to `Op`.
+    attrs = _module_attrs(tree)
+    assert "and" not in attrs
+    assert "or" not in attrs
+    assert attrs["regular"] == "Op"
+
+    groups = _module_overload_groups(tree, "get")
+    op_keys: set[str] = set()
+    for keys, ret in groups:
+        if ret.removesuffix(" | None") == "Op":
+            op_keys.update(keys)
+    assert {"and", "or", "regular"} <= op_keys
 
 
 def test_cli_stubgen(tmp_path: pathlib.Path) -> None:
