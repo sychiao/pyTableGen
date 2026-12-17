@@ -15,6 +15,10 @@ void bindTypes(py::module_ &M) {
       .value("RecordRecTyKind", RecTy::RecTyKind::RecordRecTyKind);
   using Type = View<RecTy>;
   py::class_<Type>(M, "RecTy")
+      .def("getListTy",
+           [](Type T) {
+             return wrap(T.Ctx, const_cast<RecTy *>(T.Ptr)->getListTy());
+           })
       .def("getRecTyKind", [](Type T) { return T->getRecTyKind(); })
       .def("getRecordKeeper", [](Type T) { return T.Ctx; })
       .def("getAsString", [](Type T) { return T->getAsString(); })

@@ -248,8 +248,7 @@ def test_binding_init_and_recty_apis(tmp_path: pathlib.Path) -> None:
     assert if_expr.getLHS().getAsString() == "U:C"
     assert if_expr.getMHS().getAsString() == "1"
     assert if_expr.getRHS().getAsString() == "2"
-    with pytest.raises(TypeError):
-        if_expr.getOpcode()
+    assert if_expr.getOpcode() == binding.TernaryOp.IF
 
 
 def test_binding_settheory_and_expander_apis(tmp_path: pathlib.Path) -> None:

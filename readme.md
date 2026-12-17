@@ -101,3 +101,12 @@ returns None for an unset bit. Direct superclasses are in declaration order.
 Source locations expose filename and one-based line and column. LLVM 17 has
 no dump metadata or multiclass flag, so getDumps returns [] and isMultiClass
 returns False there.
+
+## Expression inspection
+
+Inspect unresolved expressions on a class through getValueInit. getOperand
+takes a zero-based index, and unary operations also accept no index.
+CondOpInit.getCondAndVals and DagInit.getArgAndNames return ordered pairs.
+TernOpInit.getOpcode returns a TernaryOp. Opcode members follow the LLVM
+version used to build the extension. InstancesOpInit requires LLVM 21.
+The stubs describe the union of both supported versions.
