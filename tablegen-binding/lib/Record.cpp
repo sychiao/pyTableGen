@@ -113,6 +113,19 @@ void bindRecords(py::module_ &M) {
       .def("isTemplateArg", [](Field F) { return F->isTemplateArg(); })
       .def("isUsed", [](Field F) { return F->isUsed(); });
   py::class_<R>(M, "Record")
+      .def(py::init(&instantiate))
+      .def("__call__", &instantiate)
+      .def("_construction",
+           [](R V) -> py::object {
+             auto It = V.Ctx->Constructions.find(V.Ptr);
+             if (It == V.Ctx->Constructions.end())
+               return py::none();
+             py::list Args;
+             for (auto &[Name, I] : It->second.Arguments)
+               Args.append(py::make_tuple(Name, wrap(V.Ctx, I)));
+             return py::make_tuple(RecordView(V.Ctx, It->second.Prototype),
+                                   py::tuple(Args));
+           })
       .def("getNameInitAsString", [](R V) { return V->getNameInitAsString(); })
       .def("getReferenceLocs",
            [](R V) { return references(V.Ctx, V->getReferenceLocs()); })

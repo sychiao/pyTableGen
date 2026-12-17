@@ -2,6 +2,7 @@
 #include <llvm/Config/llvm-config.h>
 #include <llvm/Support/SourceMgr.h>
 #include <llvm/TableGen/Record.h>
+#include <map>
 #include <memory>
 #include <pybind11/pybind11.h>
 #include <vector>
@@ -9,7 +10,12 @@
 namespace py = pybind11;
 namespace tg {
 using namespace llvm;
+struct Construction {
+  const Record *Prototype;
+  std::vector<std::pair<std::string, const Init *>> Arguments;
+};
 struct Context {
+  std::map<const Record *, Construction> Constructions;
   unsigned MacroLines = 0;
   SourceMgr Sources;
   RecordKeeper Records;
@@ -53,6 +59,7 @@ template <class T> struct SourceHandle {
 using Location = SourceHandle<SMLoc>;
 using Range = SourceHandle<SMRange>;
 using RecordView = View<Record>;
+RecordView instantiate(RecordView, py::args, py::kwargs);
 using Field = View<RecordVal>;
 py::object wrap(Owner, const Init *);
 py::object wrap(Owner, const RecTy *);
