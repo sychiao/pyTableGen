@@ -1,0 +1,47 @@
+name: TableGen bindings
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  bindings:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        llvm: ["17.0.6", "21.1.8"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: llvm/llvm-project
+          ref: llvmorg-${{ matrix.llvm }}
+          path: upstream
+          sparse-checkout: |
+            cmake
+            llvm
+            third-party
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install binding tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build clang-18 llvm-18 libclang-rt-18-dev
+          echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+          python -m pip install 'cmake>=3.22,<4' 'pybind11>=3,<4' pytest clang-format==23.1.8 clang-tidy==23.1.7
+      - name: Test as an LLVM external project
+        run: |
+          cmake -G Ninja -S upstream/llvm -B build/llvm \
+            -DLLVM_EXTERNAL_PROJECTS=pytablegen \
+            -DLLVM_EXTERNAL_PYTABLEGEN_SOURCE_DIR="$PWD" \
+            -DLLVM_ENABLE_RTTI=OFF -DLLVM_TARGETS_TO_BUILD=X86 \
+            -DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE="-O0 -DNDEBUG"
+          cmake --build build/llvm --target check-pytablegen --parallel 2
+      - name: Check standalone build with sanitizers, coverage, format and tidy
+        run: bash tools/check.sh -DLLVM_DIR="$PWD/build/llvm/lib/cmake/llvm"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binding-coverage-${{ matrix.llvm }}
+          path: build/checks/tablegen-binding/coverage/
+          if-no-files-found: error
