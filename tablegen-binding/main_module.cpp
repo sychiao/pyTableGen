@@ -100,6 +100,7 @@ static Owner parse(std::string File, py::iterable Includes, py::iterable Macros,
     *Input = MemoryBuffer::getMemBufferCopy(
         Prefix + (*Input)->getBuffer().str(), File);
   C->Sources.AddNewSourceBuffer(std::move(*Input), SMLoc());
+  C->MacroLines = Names.size();
   Diagnostics Diags{File, static_cast<int>(Names.size()), {}};
   if (Strict)
     C->Sources.setDiagHandler(Diagnostics::collect, &Diags);

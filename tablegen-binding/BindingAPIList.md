@@ -253,43 +253,43 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 | Record | checkUnusedTemplateArgs | both | excluded | — |
 | Record | dump | both | excluded | — |
 | Record | emitRecordDumps | 21 | excluded | — |
-| Record | getAssertions | both | gap | — |
+| Record | getAssertions | both | present | yes |
 | Record | getDefInit | both (changed) | present | yes |
-| Record | getDirectSuperClasses | both (changed) | gap | — |
-| Record | getDumps | 21 | gap | — |
+| Record | getDirectSuperClasses | both (changed) | present | yes |
+| Record | getDumps | 21 | present | yes |
 | Record | getFieldLoc | both | present | yes |
 | Record | getForwardDeclarationLocs | both | present | yes |
 | Record | getID | both | present | — |
 | Record | getLoc | both | present | yes |
 | Record | getName | both | present | yes |
 | Record | getNameInit | both (changed) | present | — |
-| Record | getNameInitAsString | both | gap | — |
+| Record | getNameInitAsString | both | present | — |
 | Record | getNewUID | both | excluded | — |
 | Record | getRecords | both | present | yes |
-| Record | getReferenceLocs | both | gap | — |
+| Record | getReferenceLocs | both | present | — |
 | Record | getSuperClasses | both (changed) | present | yes |
 | Record | getTemplateArgs | both (changed) | present | yes |
 | Record | getType | both (changed) | present | yes |
 | Record | getValue | both | present | yes |
-| Record | getValueAsBit | both | gap | — |
-| Record | getValueAsBitOrUnset | both | gap | — |
+| Record | getValueAsBit | both | present | yes |
+| Record | getValueAsBitOrUnset | both | present | yes |
 | Record | getValueAsBitsInit | both (changed) | present | yes |
-| Record | getValueAsDag | both (changed) | gap | — |
-| Record | getValueAsDef | both (changed) | gap | — |
-| Record | getValueAsInt | both | gap | — |
+| Record | getValueAsDag | both (changed) | present | yes |
+| Record | getValueAsDef | both (changed) | present | yes |
+| Record | getValueAsInt | both | present | yes |
 | Record | getValueAsListInit | both (changed) | present | yes |
-| Record | getValueAsListOfDefs | both (changed) | gap | — |
-| Record | getValueAsListOfInts | both | gap | — |
-| Record | getValueAsListOfStrings | both | gap | — |
-| Record | getValueAsOptionalDef | both (changed) | gap | — |
-| Record | getValueAsOptionalString | both | gap | — |
+| Record | getValueAsListOfDefs | both (changed) | present | yes |
+| Record | getValueAsListOfInts | both | present | yes |
+| Record | getValueAsListOfStrings | both | present | yes |
+| Record | getValueAsOptionalDef | both (changed) | present | yes |
+| Record | getValueAsOptionalString | both | present | yes |
 | Record | getValueAsString | both | present | yes |
 | Record | getValueInit | both (changed) | present | yes |
 | Record | getValues | both | present | yes |
-| Record | hasDirectSuperClass | both | gap | — |
+| Record | hasDirectSuperClass | both | present | yes |
 | Record | isAnonymous | both | present | yes |
 | Record | isClass | both | present | yes |
-| Record | isMultiClass | 21 | gap | — |
+| Record | isMultiClass | 21 | present | — |
 | Record | isSubClassOf | both | present | yes |
 | Record | isTemplateArg | both (changed) | present | yes |
 | Record | isValueUnset | both | present | — |
@@ -303,13 +303,13 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 | RecordKeeper | dump | both | excluded | — |
 | RecordKeeper | dumpAllocationStats | 21 | excluded | — |
 | RecordKeeper | getAllDerivedDefinitions | both (changed) | present | yes |
-| RecordKeeper | getAllDerivedDefinitionsIfDefined | both (changed) | gap | — |
+| RecordKeeper | getAllDerivedDefinitionsIfDefined | both (changed) | present | yes |
 | RecordKeeper | getClass | both (changed) | present | yes |
 | RecordKeeper | getClasses | both | present | — |
 | RecordKeeper | getDef | both (changed) | present | yes |
 | RecordKeeper | getDefs | both | present | yes |
-| RecordKeeper | getGlobal | both (changed) | gap | — |
-| RecordKeeper | getGlobals | both | gap | — |
+| RecordKeeper | getGlobal | both (changed) | present | yes |
+| RecordKeeper | getGlobals | both | present | yes |
 | RecordKeeper | getImpl | both | excluded | — |
 | RecordKeeper | getInputFilename | both (changed) | present | yes |
 | RecordKeeper | getNewAnonymousName | both (changed) | excluded | — |
@@ -333,16 +333,16 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 | RecordRecTy | typeIsConvertibleTo | both | present | yes |
 | RecordVal | addReferenceLoc | both | excluded | — |
 | RecordVal | dump | both | excluded | — |
-| RecordVal | getLoc | both | gap | yes |
+| RecordVal | getLoc | both | present | yes |
 | RecordVal | getName | both | present | yes |
 | RecordVal | getNameInit | both (changed) | present | — |
-| RecordVal | getNameInitAsString | both | gap | — |
-| RecordVal | getPrintType | both | gap | — |
-| RecordVal | getRecordKeeper | both | gap | yes |
-| RecordVal | getReferenceLocs | both | gap | — |
+| RecordVal | getNameInitAsString | both | present | — |
+| RecordVal | getPrintType | both | present | — |
+| RecordVal | getRecordKeeper | both | present | yes |
+| RecordVal | getReferenceLocs | both | present | — |
 | RecordVal | getType | both (changed) | present | yes |
 | RecordVal | getValue | both (changed) | present | yes |
-| RecordVal | isNonconcreteOK | both | gap | — |
+| RecordVal | isNonconcreteOK | both | present | — |
 | RecordVal | isTemplateArg | both | present | yes |
 | RecordVal | isUsed | both | present | yes |
 | RecordVal | print | both | excluded | — |

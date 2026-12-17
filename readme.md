@@ -91,3 +91,13 @@ The strict entry point adjusts main-file line numbers for macro prefixes.
 ParseTableGen keeps returning None for file and parse errors.
 LLVM fatal exits and assertions are outside the SourceMgr diagnostic callback.
 Use process isolation for untrusted input.
+
+## Reading records
+
+Record typed getters validate field names and types before calling LLVM.
+Missing fields raise KeyError and mismatches raise TypeError. Optional string
+and def getters return None for absent or unset fields. getValueAsBitOrUnset
+returns None for an unset bit. Direct superclasses are in declaration order.
+Source locations expose filename and one-based line and column. LLVM 17 has
+no dump metadata or multiclass flag, so getDumps returns [] and isMultiClass
+returns False there.

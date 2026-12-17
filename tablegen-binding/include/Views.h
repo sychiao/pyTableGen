@@ -10,6 +10,7 @@ namespace py = pybind11;
 namespace tg {
 using namespace llvm;
 struct Context {
+  unsigned MacroLines = 0;
   SourceMgr Sources;
   RecordKeeper Records;
   // Initializers interned in Records may retain pointers to a template
