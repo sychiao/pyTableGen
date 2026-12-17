@@ -1,0 +1,11 @@
+Checks: >
+  -*,
+  clang-analyzer-core.*,
+  clang-analyzer-cplusplus.*,
+  bugprone-use-after-move,
+  bugprone-dangling-handle,
+  bugprone-infinite-loop,
+  performance-move-const-arg,
+  modernize-use-nullptr
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*tablegen-binding/include/.*'

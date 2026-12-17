@@ -6,8 +6,8 @@ using StringVector = std::vector<std::string>;
 using RecordVector = std::vector<RecordView>;
 using RecordValVector = std::vector<Field>;
 using RecordMap = std::map<std::string, RecordView>;
-using SuperClassVector = std::vector<std::pair<RecordView, SMRange>>;
-using SMLocVector = std::vector<SMLoc>;
+using SuperClassVector = std::vector<std::pair<RecordView, Range>>;
+using SMLocVector = std::vector<Location>;
 struct InitVector : std::vector<py::object> {};
 struct StringInitVector : std::vector<py::object> {};
 } // namespace tg

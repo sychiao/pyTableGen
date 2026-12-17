@@ -1,10 +1,7 @@
-# py-TableGen
+# pyTableGen
 
-TableGen of LLVM is a awesome tool to describe "Data".
-However, write TableGen in C++ with LLVM project is a little "heavy".
-py-TableGen provide an binding for tablegen, so we can develop tablegen backend with python.
-And we can use python to analysis exists td file(table describption), and edit them.
-An python based embedded TableGEn-like language also provide.
+Use Python to parse LLVM TableGen files, inspect records and implement
+backends. The binding exposes read-only views of parsed records.
 
 ## Build and test
 
@@ -45,25 +42,42 @@ one #define per distinct macro name, so main-file diagnostic line numbers
 increase by that count. getLLVMSourceLoc may return an empty string for an
 installed package. Pass explicit include directories in that case.
 
-# Progress Record
-## TableGen Binding
-  - [ ] TableGen Binding Support, LLVMTableGen Coverage should over 50%
-    - Workflow
-      - [ ] Support pytest/coverage/lcov framework
-      - [ ] Standard build/install flow
-    - Feature
-      - [ ] Support RecordKeeper
-      ...
-  - [ ] Support Parsing real td file in LLVM Project
+## Lifetime and API changes
 
-Wrapper is 'get record' and DSL is about 'gen record'.
-We donot support use 'DSL' to create new class now.
-DSL context donot 'dump file' you only can do is 'dump record'
+Each handle keeps its parse context alive, including source buffers.
+A record, field, type, initializer or source location can outlive the Python
+RecordKeeper object. Repeated lookups may produce different Python objects.
+Use record IDs within a single context for comparisons.
 
-## TableGen Wrapper
-  - [ ] Translate object from td to native Python objects
-  ...
+RecordMap and returned vectors are read-only snapshots. Indexing and iteration
+copy handles. StringVector remains mutable for constructing arguments.
+A SetTheory instance caches records from one context. Use a fresh SetTheory
+for another parse. Expanders cannot replace themselves while running.
 
-## TableGen DSL
-    TableGen DSL is a python syntax to 'generate' tablegen object.
-    
+ConstructRecord evaluates template arguments from the same context. Results
+are private to that context and never appear in getDefs or derived-definition
+queries. Interned initializers can still reference these instances, so their
+storage is reclaimed with the context. For large batches, release all related
+handles between batches.
+
+## Native checks
+
+On Linux use matching Clang, compiler-rt, llvm-profdata and llvm-cov tools on
+PATH, plus Ninja, clang-format and clang-tidy. Use a separate build directory
+for each LLVM package. The checks instrument pyTableGen itself. LLVM and
+Python do not need to be rebuilt with instrumentation.
+
+```sh
+BUILD_DIR=build/checks bash tools/check.sh -DLLVM_DIR="$PWD/build/llvm/lib/cmake/llvm"
+```
+
+This runs format-pytablegen, coverage-pytablegen (which depends on
+check-pytablegen) and tidy-pytablegen. The HTML report is in
+build/checks/tablegen-binding/coverage/index.html. For an individual check
+run `cmake --build build/checks --target tidy-pytablegen`, for example.
+
+The CMake options PYTABLEGEN_COVERAGE and PYTABLEGEN_SANITIZERS are independent.
+They default to OFF for normal builds. Enable CMAKE_EXPORT_COMPILE_COMMANDS
+for clang-tidy. The sanitizer target preloads ASan into the test interpreter
+and runs LeakSanitizer after garbage collection, before interpreter teardown.
+UBSan halts on errors. Its vptr check requires LLVM RTTI and is excluded.

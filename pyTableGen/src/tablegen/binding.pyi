@@ -151,7 +151,7 @@ class DagInit(TypedInit):
         ...
     def getArg(self, arg0: int) -> Init:
         ...
-    def getArgName(self, arg0: int) -> StringInit:
+    def getArgName(self, arg0: int) -> StringInit | None:
         ...
     def getArgNames(self) -> StringInitVector:
         ...
@@ -197,7 +197,7 @@ class Init:
         ...
     def getBit(self, arg0: int) -> Init:
         ...
-    def getKind(self) -> ...:
+    def getKind(self) -> InitKind:
         ...
     def isConcrete(self) -> bool:
         ...
@@ -311,107 +311,12 @@ class InitKind:
     def value(self) -> int:
         ...
 class InitVector:
-    __hash__: typing.ClassVar[None] = None
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
-    def __bool__(self) -> bool:
-        """
-        Check whether the list is nonempty
-        """
-    def __contains__(self, x: Init) -> bool:
-        """
-        Return true the container contains ``x``
-        """
+    def __len__(self) -> int: ...
+    def __iter__(self) -> typing.Iterator[Init]: ...
     @typing.overload
-    def __delitem__(self, arg0: int) -> None:
-        """
-        Delete the list elements at index ``i``
-        """
+    def __getitem__(self, index: int, /) -> Init: ...
     @typing.overload
-    def __delitem__(self, arg0: slice) -> None:
-        """
-        Delete list elements using a slice object
-        """
-    def __eq__(self, arg0: InitVector) -> bool:
-        ...
-    @typing.overload
-    def __getitem__(self, s: slice) -> InitVector:
-        """
-        Retrieve list elements using a slice object
-        """
-    @typing.overload
-    def __getitem__(self, arg0: int) -> Init:
-        ...
-    @typing.overload
-    def __init__(self) -> None:
-        ...
-    @typing.overload
-    def __init__(self, arg0: InitVector) -> None:
-        """
-        Copy constructor
-        """
-    @typing.overload
-    def __init__(self, arg0: typing.Iterable) -> None:
-        ...
-    def __iter__(self) -> typing.Iterator[Init]:
-        ...
-    def __len__(self) -> int:
-        ...
-    def __ne__(self, arg0: InitVector) -> bool:
-        ...
-    def __repr__(self) -> str:
-        """
-        Return the canonical string representation of this list.
-        """
-    @typing.overload
-    def __setitem__(self, arg0: int, arg1: Init) -> None:
-        ...
-    @typing.overload
-    def __setitem__(self, arg0: slice, arg1: InitVector) -> None:
-        """
-        Assign list elements using a slice object
-        """
-    def append(self, x: Init) -> None:
-        """
-        Add an item to the end of the list
-        """
-    def clear(self) -> None:
-        """
-        Clear the contents
-        """
-    def count(self, x: Init) -> int:
-        """
-        Return the number of times ``x`` appears in the list
-        """
-    @typing.overload
-    def extend(self, L: InitVector) -> None:
-        """
-        Extend the list by appending all the items in the given list
-        """
-    @typing.overload
-    def extend(self, L: typing.Iterable) -> None:
-        """
-        Extend the list by appending all the items in the given list
-        """
-    def insert(self, i: int, x: Init) -> None:
-        """
-        Insert an item at a given position.
-        """
-    @typing.overload
-    def pop(self) -> Init:
-        """
-        Remove and return the last item
-        """
-    @typing.overload
-    def pop(self, i: int) -> Init:
-        """
-        Remove and return the item at index ``i``
-        """
-    def remove(self, x: Init) -> None:
-        """
-        Remove the first item from the list whose value is x. It is an error if there is no such item.
-        """
+    def __getitem__(self, index: slice, /) -> InitVector: ...
 class IntInit(TypedInit):
     @staticmethod
     def _pybind11_conduit_v1_(*args, **kwargs):
@@ -572,7 +477,7 @@ class Record:
         ...
     def getType(self) -> RecordRecTy:
         ...
-    def getValue(self, Name: str) -> RecordVal:
+    def getValue(self, Name: str) -> RecordVal | None:
         ...
     def getValueAsBitsInit(self, FieldName: str) -> BitsInit:
         ...
@@ -616,52 +521,24 @@ class RecordKeeper:
     @typing.overload
     def getAllDerivedDefinitions(self, *args) -> RecordVector:
         ...
-    def getClass(self, Name: str) -> Record:
+    def getClass(self, Name: str) -> Record | None:
         ...
     def getClasses(self) -> RecordMap:
         ...
-    def getDef(self, Name: str) -> Record:
+    def getDef(self, Name: str) -> Record | None:
         ...
     def getDefs(self) -> RecordMap:
         ...
     def getInputFilename(self) -> str:
         ...
 class RecordMap:
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
-    def __bool__(self) -> bool:
-        """
-        Check whether the map is nonempty
-        """
-    @typing.overload
-    def __contains__(self, arg0: str) -> bool:
-        ...
-    @typing.overload
-    def __contains__(self, arg0: typing.Any) -> bool:
-        ...
-    def __delitem__(self, arg0: str) -> None:
-        ...
-    def __getitem__(self, arg0: str) -> Record:
-        ...
-    def __init__(self) -> None:
-        ...
-    def __iter__(self) -> typing.Iterator[str]:
-        ...
-    def __len__(self) -> int:
-        ...
-    def __repr__(self) -> str:
-        """
-        Return the canonical string representation of this map.
-        """
-    def __setitem__(self, arg0: str, arg1: Record) -> None:
-        ...
-    def items(self) -> typing.ItemsView:
-        ...
-    def keys(self) -> typing.KeysView:
-        ...
-    def values(self) -> typing.ValuesView:
-        ...
+    def __len__(self) -> int: ...
+    def __contains__(self, name: str, /) -> bool: ...
+    def __iter__(self) -> typing.Iterator[str]: ...
+    def __getitem__(self, name: str, /) -> Record: ...
+    def keys(self) -> list[str]: ...
+    def values(self) -> list[Record]: ...
+    def items(self) -> list[tuple[str, Record]]: ...
 class RecordRecTy(RecTy):
     @staticmethod
     def _pybind11_conduit_v1_(*args, **kwargs):
@@ -695,188 +572,19 @@ class RecordVal:
     def isUsed(self) -> bool:
         ...
 class RecordValVector:
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
-    def __bool__(self) -> bool:
-        """
-        Check whether the list is nonempty
-        """
+    def __len__(self) -> int: ...
+    def __iter__(self) -> typing.Iterator[RecordVal]: ...
     @typing.overload
-    def __delitem__(self, arg0: int) -> None:
-        """
-        Delete the list elements at index ``i``
-        """
+    def __getitem__(self, index: int, /) -> RecordVal: ...
     @typing.overload
-    def __delitem__(self, arg0: slice) -> None:
-        """
-        Delete list elements using a slice object
-        """
-    @typing.overload
-    def __getitem__(self, s: slice) -> RecordValVector:
-        """
-        Retrieve list elements using a slice object
-        """
-    @typing.overload
-    def __getitem__(self, arg0: int) -> RecordVal:
-        ...
-    @typing.overload
-    def __init__(self) -> None:
-        ...
-    @typing.overload
-    def __init__(self, arg0: RecordValVector) -> None:
-        """
-        Copy constructor
-        """
-    @typing.overload
-    def __init__(self, arg0: typing.Iterable) -> None:
-        ...
-    def __iter__(self) -> typing.Iterator[RecordVal]:
-        ...
-    def __len__(self) -> int:
-        ...
-    @typing.overload
-    def __setitem__(self, arg0: int, arg1: RecordVal) -> None:
-        ...
-    @typing.overload
-    def __setitem__(self, arg0: slice, arg1: RecordValVector) -> None:
-        """
-        Assign list elements using a slice object
-        """
-    def append(self, x: RecordVal) -> None:
-        """
-        Add an item to the end of the list
-        """
-    def clear(self) -> None:
-        """
-        Clear the contents
-        """
-    @typing.overload
-    def extend(self, L: RecordValVector) -> None:
-        """
-        Extend the list by appending all the items in the given list
-        """
-    @typing.overload
-    def extend(self, L: typing.Iterable) -> None:
-        """
-        Extend the list by appending all the items in the given list
-        """
-    def insert(self, i: int, x: RecordVal) -> None:
-        """
-        Insert an item at a given position.
-        """
-    @typing.overload
-    def pop(self) -> RecordVal:
-        """
-        Remove and return the last item
-        """
-    @typing.overload
-    def pop(self, i: int) -> RecordVal:
-        """
-        Remove and return the item at index ``i``
-        """
+    def __getitem__(self, index: slice, /) -> RecordValVector: ...
 class RecordVector:
-    __hash__: typing.ClassVar[None] = None
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
-    def __bool__(self) -> bool:
-        """
-        Check whether the list is nonempty
-        """
-    def __contains__(self, x: Record) -> bool:
-        """
-        Return true the container contains ``x``
-        """
+    def __len__(self) -> int: ...
+    def __iter__(self) -> typing.Iterator[Record]: ...
     @typing.overload
-    def __delitem__(self, arg0: int) -> None:
-        """
-        Delete the list elements at index ``i``
-        """
+    def __getitem__(self, index: int, /) -> Record: ...
     @typing.overload
-    def __delitem__(self, arg0: slice) -> None:
-        """
-        Delete list elements using a slice object
-        """
-    def __eq__(self, arg0: RecordVector) -> bool:
-        ...
-    @typing.overload
-    def __getitem__(self, s: slice) -> RecordVector:
-        """
-        Retrieve list elements using a slice object
-        """
-    @typing.overload
-    def __getitem__(self, arg0: int) -> Record:
-        ...
-    @typing.overload
-    def __init__(self) -> None:
-        ...
-    @typing.overload
-    def __init__(self, arg0: RecordVector) -> None:
-        """
-        Copy constructor
-        """
-    @typing.overload
-    def __init__(self, arg0: typing.Iterable) -> None:
-        ...
-    def __iter__(self) -> typing.Iterator[Record]:
-        ...
-    def __len__(self) -> int:
-        ...
-    def __ne__(self, arg0: RecordVector) -> bool:
-        ...
-    def __repr__(self) -> str:
-        """
-        Return the canonical string representation of this list.
-        """
-    @typing.overload
-    def __setitem__(self, arg0: int, arg1: Record) -> None:
-        ...
-    @typing.overload
-    def __setitem__(self, arg0: slice, arg1: RecordVector) -> None:
-        """
-        Assign list elements using a slice object
-        """
-    def append(self, x: Record) -> None:
-        """
-        Add an item to the end of the list
-        """
-    def clear(self) -> None:
-        """
-        Clear the contents
-        """
-    def count(self, x: Record) -> int:
-        """
-        Return the number of times ``x`` appears in the list
-        """
-    @typing.overload
-    def extend(self, L: RecordVector) -> None:
-        """
-        Extend the list by appending all the items in the given list
-        """
-    @typing.overload
-    def extend(self, L: typing.Iterable) -> None:
-        """
-        Extend the list by appending all the items in the given list
-        """
-    def insert(self, i: int, x: Record) -> None:
-        """
-        Insert an item at a given position.
-        """
-    @typing.overload
-    def pop(self) -> Record:
-        """
-        Remove and return the last item
-        """
-    @typing.overload
-    def pop(self, i: int) -> Record:
-        """
-        Remove and return the item at index ``i``
-        """
-    def remove(self, x: Record) -> None:
-        """
-        Remove the first item from the list whose value is x. It is an error if there is no such item.
-        """
+    def __getitem__(self, index: slice, /) -> RecordVector: ...
 class SMLoc:
     @staticmethod
     def _pybind11_conduit_v1_(*args, **kwargs):
@@ -886,103 +594,12 @@ class SMLoc:
     def isValid(self) -> bool:
         ...
 class SMLocVector:
-    __hash__: typing.ClassVar[None] = None
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
-    def __bool__(self) -> bool:
-        """
-        Check whether the list is nonempty
-        """
-    def __contains__(self, x: SMLoc) -> bool:
-        """
-        Return true the container contains ``x``
-        """
+    def __len__(self) -> int: ...
+    def __iter__(self) -> typing.Iterator[SMLoc]: ...
     @typing.overload
-    def __delitem__(self, arg0: int) -> None:
-        """
-        Delete the list elements at index ``i``
-        """
+    def __getitem__(self, index: int, /) -> SMLoc: ...
     @typing.overload
-    def __delitem__(self, arg0: slice) -> None:
-        """
-        Delete list elements using a slice object
-        """
-    def __eq__(self, arg0: SMLocVector) -> bool:
-        ...
-    @typing.overload
-    def __getitem__(self, s: slice) -> SMLocVector:
-        """
-        Retrieve list elements using a slice object
-        """
-    @typing.overload
-    def __getitem__(self, arg0: int) -> SMLoc:
-        ...
-    @typing.overload
-    def __init__(self) -> None:
-        ...
-    @typing.overload
-    def __init__(self, arg0: SMLocVector) -> None:
-        """
-        Copy constructor
-        """
-    @typing.overload
-    def __init__(self, arg0: typing.Iterable) -> None:
-        ...
-    def __iter__(self) -> typing.Iterator[SMLoc]:
-        ...
-    def __len__(self) -> int:
-        ...
-    def __ne__(self, arg0: SMLocVector) -> bool:
-        ...
-    @typing.overload
-    def __setitem__(self, arg0: int, arg1: SMLoc) -> None:
-        ...
-    @typing.overload
-    def __setitem__(self, arg0: slice, arg1: SMLocVector) -> None:
-        """
-        Assign list elements using a slice object
-        """
-    def append(self, x: SMLoc) -> None:
-        """
-        Add an item to the end of the list
-        """
-    def clear(self) -> None:
-        """
-        Clear the contents
-        """
-    def count(self, x: SMLoc) -> int:
-        """
-        Return the number of times ``x`` appears in the list
-        """
-    @typing.overload
-    def extend(self, L: SMLocVector) -> None:
-        """
-        Extend the list by appending all the items in the given list
-        """
-    @typing.overload
-    def extend(self, L: typing.Iterable) -> None:
-        """
-        Extend the list by appending all the items in the given list
-        """
-    def insert(self, i: int, x: SMLoc) -> None:
-        """
-        Insert an item at a given position.
-        """
-    @typing.overload
-    def pop(self) -> SMLoc:
-        """
-        Remove and return the last item
-        """
-    @typing.overload
-    def pop(self, i: int) -> SMLoc:
-        """
-        Remove and return the item at index ``i``
-        """
-    def remove(self, x: SMLoc) -> None:
-        """
-        Remove the first item from the list whose value is x. It is an error if there is no such item.
-        """
+    def __getitem__(self, index: slice, /) -> SMLocVector: ...
 class SMRange:
     @staticmethod
     def _pybind11_conduit_v1_(*args, **kwargs):
@@ -997,7 +614,7 @@ class SetTheory:
         ...
     def addFieldExpander(self, arg0: str, arg1: str) -> None:
         ...
-    def expand(self, arg0: Record) -> typing.Any:
+    def expand(self, arg0: Record) -> RecordVector | None:
         ...
 class StringFormat:
     """
@@ -1054,107 +671,12 @@ class StringInit(TypedInit):
     def isConcrete(self) -> bool:
         ...
 class StringInitVector:
-    __hash__: typing.ClassVar[None] = None
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
-    def __bool__(self) -> bool:
-        """
-        Check whether the list is nonempty
-        """
-    def __contains__(self, x: StringInit) -> bool:
-        """
-        Return true the container contains ``x``
-        """
+    def __len__(self) -> int: ...
+    def __iter__(self) -> typing.Iterator[StringInit | None]: ...
     @typing.overload
-    def __delitem__(self, arg0: int) -> None:
-        """
-        Delete the list elements at index ``i``
-        """
+    def __getitem__(self, index: int, /) -> StringInit | None: ...
     @typing.overload
-    def __delitem__(self, arg0: slice) -> None:
-        """
-        Delete list elements using a slice object
-        """
-    def __eq__(self, arg0: StringInitVector) -> bool:
-        ...
-    @typing.overload
-    def __getitem__(self, s: slice) -> StringInitVector:
-        """
-        Retrieve list elements using a slice object
-        """
-    @typing.overload
-    def __getitem__(self, arg0: int) -> StringInit:
-        ...
-    @typing.overload
-    def __init__(self) -> None:
-        ...
-    @typing.overload
-    def __init__(self, arg0: StringInitVector) -> None:
-        """
-        Copy constructor
-        """
-    @typing.overload
-    def __init__(self, arg0: typing.Iterable) -> None:
-        ...
-    def __iter__(self) -> typing.Iterator[StringInit]:
-        ...
-    def __len__(self) -> int:
-        ...
-    def __ne__(self, arg0: StringInitVector) -> bool:
-        ...
-    def __repr__(self) -> str:
-        """
-        Return the canonical string representation of this list.
-        """
-    @typing.overload
-    def __setitem__(self, arg0: int, arg1: StringInit) -> None:
-        ...
-    @typing.overload
-    def __setitem__(self, arg0: slice, arg1: StringInitVector) -> None:
-        """
-        Assign list elements using a slice object
-        """
-    def append(self, x: StringInit) -> None:
-        """
-        Add an item to the end of the list
-        """
-    def clear(self) -> None:
-        """
-        Clear the contents
-        """
-    def count(self, x: StringInit) -> int:
-        """
-        Return the number of times ``x`` appears in the list
-        """
-    @typing.overload
-    def extend(self, L: StringInitVector) -> None:
-        """
-        Extend the list by appending all the items in the given list
-        """
-    @typing.overload
-    def extend(self, L: typing.Iterable) -> None:
-        """
-        Extend the list by appending all the items in the given list
-        """
-    def insert(self, i: int, x: StringInit) -> None:
-        """
-        Insert an item at a given position.
-        """
-    @typing.overload
-    def pop(self) -> StringInit:
-        """
-        Remove and return the last item
-        """
-    @typing.overload
-    def pop(self, i: int) -> StringInit:
-        """
-        Remove and return the item at index ``i``
-        """
-    def remove(self, x: StringInit) -> None:
-        """
-        Remove the first item from the list whose value is x. It is an error if there is no such item.
-        """
+    def __getitem__(self, index: slice, /) -> StringInitVector: ...
 class StringRecTy(RecTy):
     @staticmethod
     def _pybind11_conduit_v1_(*args, **kwargs):
@@ -1266,86 +788,12 @@ class StringVector:
         Remove the first item from the list whose value is x. It is an error if there is no such item.
         """
 class SuperClassVector:
-    @staticmethod
-    def _pybind11_conduit_v1_(*args, **kwargs):
-        ...
-    def __bool__(self) -> bool:
-        """
-        Check whether the list is nonempty
-        """
+    def __len__(self) -> int: ...
+    def __iter__(self) -> typing.Iterator[tuple[Record, SMRange]]: ...
     @typing.overload
-    def __delitem__(self, arg0: int) -> None:
-        """
-        Delete the list elements at index ``i``
-        """
+    def __getitem__(self, index: int, /) -> tuple[Record, SMRange]: ...
     @typing.overload
-    def __delitem__(self, arg0: slice) -> None:
-        """
-        Delete list elements using a slice object
-        """
-    @typing.overload
-    def __getitem__(self, s: slice) -> SuperClassVector:
-        """
-        Retrieve list elements using a slice object
-        """
-    @typing.overload
-    def __getitem__(self, arg0: int) -> tuple[Record, SMRange]:
-        ...
-    @typing.overload
-    def __init__(self) -> None:
-        ...
-    @typing.overload
-    def __init__(self, arg0: SuperClassVector) -> None:
-        """
-        Copy constructor
-        """
-    @typing.overload
-    def __init__(self, arg0: typing.Iterable) -> None:
-        ...
-    def __iter__(self) -> typing.Iterator[tuple[Record, SMRange]]:
-        ...
-    def __len__(self) -> int:
-        ...
-    @typing.overload
-    def __setitem__(self, arg0: int, arg1: tuple[Record, SMRange]) -> None:
-        ...
-    @typing.overload
-    def __setitem__(self, arg0: slice, arg1: SuperClassVector) -> None:
-        """
-        Assign list elements using a slice object
-        """
-    def append(self, x: tuple[Record, SMRange]) -> None:
-        """
-        Add an item to the end of the list
-        """
-    def clear(self) -> None:
-        """
-        Clear the contents
-        """
-    @typing.overload
-    def extend(self, L: SuperClassVector) -> None:
-        """
-        Extend the list by appending all the items in the given list
-        """
-    @typing.overload
-    def extend(self, L: typing.Iterable) -> None:
-        """
-        Extend the list by appending all the items in the given list
-        """
-    def insert(self, i: int, x: tuple[Record, SMRange]) -> None:
-        """
-        Insert an item at a given position.
-        """
-    @typing.overload
-    def pop(self) -> tuple[Record, SMRange]:
-        """
-        Remove and return the last item
-        """
-    @typing.overload
-    def pop(self, i: int) -> tuple[Record, SMRange]:
-        """
-        Remove and return the item at index ``i``
-        """
+    def __getitem__(self, index: slice, /) -> SuperClassVector: ...
 class TernOpInit(OpInit):
     @staticmethod
     def _pybind11_conduit_v1_(*args, **kwargs):
