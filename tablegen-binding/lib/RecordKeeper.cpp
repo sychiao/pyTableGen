@@ -87,6 +87,22 @@ void bindKeeper(py::module_ &M) {
            [](Owner C) {
              return StringRef(C->Records.getInputFilename()).str();
            })
+      .def("getGlobal",
+           [](Owner C, std::string Name) {
+             return wrap(C, C->Records.getGlobal(Name));
+           })
+      .def("getGlobals",
+           [](Owner C) {
+             py::dict D;
+             for (auto &[Name, I] : C->Records.getGlobals())
+               D[py::str(Name)] = wrap(C, I);
+             return D;
+           })
+      .def("getAllDerivedDefinitionsIfDefined",
+           [](Owner C, std::string Name) {
+             return C->Records.getClass(Name) ? derived(C, {Name})
+                                              : RecordVector{};
+           })
       .def("getClasses",
            [](Owner C) {
              RecordMap Out;
