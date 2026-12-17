@@ -38,6 +38,8 @@ jobs:
             -DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF \
             -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE="-O0 -DNDEBUG"
           cmake --build build/llvm --target check-pytablegen --parallel 2
+      - name: Generate the RV32 DLA extension and run four LLVM backends
+        run: cmake --build build/llvm --target check-riscv-dla --parallel 2
       - name: Check standalone build with sanitizers, coverage, format and tidy
         run: bash tools/check.sh -DLLVM_DIR="$PWD/build/llvm/lib/cmake/llvm"
       - uses: actions/upload-artifact@v4

@@ -11,3 +11,4 @@ execute_process(COMMAND "${Python3_EXECUTABLE}" -m pybind11 --cmakedir
   OUTPUT_VARIABLE pybind11_hint OUTPUT_STRIP_TRAILING_WHITESPACE)
 find_package(pybind11 CONFIG REQUIRED HINTS "${pybind11_hint}")
 add_subdirectory(tablegen-binding)
+add_subdirectory(examples/riscv-dla)
