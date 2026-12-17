@@ -62,8 +62,8 @@ static RecordView constructRecord(Owner C, RecordView Prototype,
   RecordResolver Resolver(*Constructed);
   Constructed->resolveReferences(Resolver);
 
-  Self.addDef(std::move(NewRecord));
-  return RecordView(C, Self.getDef(RecordName));
+  C->Instances.push_back(std::move(NewRecord));
+  return RecordView(C, Constructed);
 }
 
 static RecordVector derived(Owner C, const StringVector &Names) {

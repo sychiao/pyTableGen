@@ -12,15 +12,18 @@ using namespace llvm;
 struct Context {
   SourceMgr Sources;
   RecordKeeper Records;
+  // Initializers interned in Records may retain pointers to a template
+  // instance. Keep instances in the same arena, outside the public def map.
+  std::vector<std::unique_ptr<Record>> Instances;
 };
 using Owner = std::shared_ptr<Context>;
 
 // Never ask pybind11 to dynamic_cast an LLVM object. Only these local
 // view types participate in Python inheritance.
-template <class T> struct Root {
+template <class T> struct Handle {
   Owner Ctx;
   const T *Ptr;
-  Root(Owner C, const T *P) : Ctx(std::move(C)), Ptr(P) {}
+  Handle(Owner C, const T *P) : Ctx(std::move(C)), Ptr(P) {}
 };
 template <class T>
 using Base = std::conditional_t<
@@ -36,11 +39,18 @@ using Base = std::conditional_t<
 template <class T> struct View;
 template <class T>
 using Parent =
-    std::conditional_t<std::is_void_v<Base<T>>, Root<T>, View<Base<T>>>;
+    std::conditional_t<std::is_void_v<Base<T>>, Handle<T>, View<Base<T>>>;
 template <class T> struct View : Parent<T> {
   View(Owner C, const T *P) : Parent<T>(std::move(C), P) {}
   const T *operator->() const { return static_cast<const T *>(this->Ptr); }
 };
+// SMLoc and SMRange are small values containing borrowed buffer pointers.
+template <class T> struct SourceHandle {
+  Owner Ctx;
+  T Value;
+};
+using Location = SourceHandle<SMLoc>;
+using Range = SourceHandle<SMRange>;
 using RecordView = View<Record>;
 using Field = View<RecordVal>;
 py::object wrap(Owner, const Init *);

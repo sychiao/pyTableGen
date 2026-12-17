@@ -39,7 +39,8 @@ void bindTypes(py::module_ &M) {
              return Out;
            })
       .def("isSubClassOf", [](View<RecordRecTy> T, RecordView R) {
-        return T->isSubClassOf(R.Ctx->Records.getClass(R->getName()));
+        return T.Ctx == R.Ctx && R->isClass() &&
+               T->isSubClassOf(R.Ctx->Records.getClass(R->getName()));
       });
 }
 } // namespace tg

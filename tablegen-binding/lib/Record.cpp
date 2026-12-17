@@ -9,7 +9,7 @@ static void ancestors(R V, SuperClassVector &Out) {
 #else
   for (auto [P, Loc] : V->getSuperClasses()) {
 #endif
-    Out.emplace_back(R(V.Ctx, P), Loc);
+    Out.emplace_back(R(V.Ctx, P), Range{V.Ctx, Loc});
   }
 }
 static const RecordVal &field(R V, const std::string &Name) {
@@ -24,11 +24,21 @@ template <class T> static auto *as(R V, const std::string &Name) {
     throw py::type_error(Name);
   return P;
 }
+static SMLocVector locations(Owner C, ArrayRef<SMLoc> Locs) {
+  SMLocVector Out;
+  for (auto Loc : Locs)
+    Out.push_back({C, Loc});
+  return Out;
+}
 void bindRecords(py::module_ &M) {
-  py::class_<SMLoc>(M, "SMLoc")
-      .def("isValid", &SMLoc::isValid)
-      .def("getPointer", &SMLoc::getPointer);
-  py::class_<SMRange>(M, "SMRange");
+  py::class_<Location>(M, "SMLoc")
+      .def("isValid", [](Location L) { return L.Value.isValid(); })
+      .def("getPointer", [](Location L) {
+        if (!L.Value.isValid())
+          throw py::value_error("Invalid source location");
+        return std::string(L.Value.getPointer());
+      });
+  py::class_<Range>(M, "SMRange");
   py::class_<Field>(M, "RecordVal")
       .def("getName", [](Field F) { return F->getName().str(); })
       .def("getTypeName", [](Field F) { return F->getType()->getAsString(); })
@@ -52,9 +62,9 @@ void bindRecords(py::module_ &M) {
                Out.emplace_back(V.Ctx, &F);
              return Out;
            })
-      .def("getLoc", [](R V) { return V->getLoc().vec(); })
+      .def("getLoc", [](R V) { return locations(V.Ctx, V->getLoc()); })
       .def("getForwardDeclarationLocs",
-           [](R V) { return V->getForwardDeclarationLocs().vec(); })
+           [](R V) { return locations(V.Ctx, V->getForwardDeclarationLocs()); })
       .def("getTemplateArgs",
            [](R V) {
              InitVector Out;
@@ -107,7 +117,9 @@ void bindRecords(py::module_ &M) {
           py::arg("Name"))
       .def(
           "getFieldLoc",
-          [](R V, std::string N) { return field(V, N).getLoc(); },
+          [](R V, std::string N) {
+            return Location{V.Ctx, field(V, N).getLoc()};
+          },
           py::arg("FieldName"))
       .def(
           "getValueAsString",
