@@ -3,7 +3,7 @@ pybind11 example plugin
 """
 from __future__ import annotations
 import typing
-__all__ = ['BinOpInit', 'BinaryOp', 'BitInit', 'BitRecTy', 'BitsInit', 'BitsRecTy', 'DagInit', 'DagRecTy', 'DefInit', 'Expander', 'Init', 'InitKind', 'InitVector', 'IntInit', 'IntRecTy', 'ListInit', 'ListRecTy', 'OpInit', 'ParseTableGen', 'RecTy', 'RecTyKind', 'Record', 'RecordKeeper', 'RecordMap', 'RecordRecTy', 'RecordVal', 'RecordValVector', 'RecordVector', 'SMLoc', 'SMLocVector', 'SMRange', 'SetTheory', 'StringFormat', 'StringInit', 'StringInitVector', 'StringRecTy', 'StringVector', 'SuperClassVector', 'TernOpInit', 'TypedInit', 'UnOpInit', 'UnaryOp', 'UnsetInit', 'VarBitInit', 'VarInit', 'getLLVMSourceLoc']
+__all__ = ['parse', 'BinOpInit', 'BinaryOp', 'BitInit', 'BitRecTy', 'BitsInit', 'BitsRecTy', 'DagInit', 'DagRecTy', 'DefInit', 'Expander', 'Init', 'InitKind', 'InitVector', 'IntInit', 'IntRecTy', 'ListInit', 'ListRecTy', 'OpInit', 'ParseTableGen', 'RecTy', 'RecTyKind', 'Record', 'RecordKeeper', 'RecordMap', 'RecordRecTy', 'RecordVal', 'RecordValVector', 'RecordVector', 'SMLoc', 'SMLocVector', 'SMRange', 'SetTheory', 'StringFormat', 'StringInit', 'StringInitVector', 'StringRecTy', 'StringVector', 'SuperClassVector', 'TernOpInit', 'TypedInit', 'UnOpInit', 'UnaryOp', 'UnsetInit', 'VarBitInit', 'VarInit', 'getLLVMSourceLoc']
 class BinOpInit(OpInit):
     @staticmethod
     def _pybind11_conduit_v1_(*args, **kwargs):
@@ -917,3 +917,4 @@ def ParseTableGen(arg0: str, arg1: StringVector, arg2: StringVector) -> RecordKe
     ...
 def getLLVMSourceLoc() -> str:
     ...
+def parse(filename: str, include_dirs: typing.Iterable[str] = ..., macros: typing.Iterable[str] = ...) -> RecordKeeper: ...
