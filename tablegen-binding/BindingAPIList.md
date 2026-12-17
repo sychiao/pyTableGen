@@ -4,29 +4,29 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 
 | Class | Method | LLVM | Python | Test name reference |
 |---|---|---|---|---|
-| AnonymousNameInit | classof | both | excluded | yes |
+| AnonymousNameInit | classof | both | present | yes |
 | AnonymousNameInit | get | both | excluded | yes |
-| AnonymousNameInit | getAsString | both | gap | yes |
-| AnonymousNameInit | getBit | both (changed) | gap | yes |
-| AnonymousNameInit | getNameInit | both (changed) | gap | — |
-| AnonymousNameInit | getValue | both | gap | yes |
+| AnonymousNameInit | getAsString | both | present | yes |
+| AnonymousNameInit | getBit | both (changed) | present | yes |
+| AnonymousNameInit | getNameInit | both (changed) | present | — |
+| AnonymousNameInit | getValue | both | present | yes |
 | AnonymousNameInit | resolveReferences | both (changed) | excluded | — |
 | ArgumentInit | Profile | both | excluded | — |
 | ArgumentInit | classof | both | excluded | yes |
 | ArgumentInit | cloneWithValue | both (changed) | excluded | — |
 | ArgumentInit | convertInitializerTo | both (changed) | excluded | — |
 | ArgumentInit | get | both (changed) | excluded | yes |
-| ArgumentInit | getAsString | both | gap | yes |
-| ArgumentInit | getBit | both (changed) | gap | yes |
+| ArgumentInit | getAsString | both | present | yes |
+| ArgumentInit | getBit | both (changed) | present | yes |
 | ArgumentInit | getCastTo | both (changed) | excluded | — |
-| ArgumentInit | getIndex | both | gap | — |
-| ArgumentInit | getName | both (changed) | gap | yes |
-| ArgumentInit | getRecordKeeper | both | gap | yes |
-| ArgumentInit | getValue | both (changed) | gap | yes |
-| ArgumentInit | isComplete | both | gap | yes |
-| ArgumentInit | isConcrete | both | gap | yes |
-| ArgumentInit | isNamed | both | gap | — |
-| ArgumentInit | isPositional | both | gap | — |
+| ArgumentInit | getIndex | both | present | yes |
+| ArgumentInit | getName | both (changed) | present | yes |
+| ArgumentInit | getRecordKeeper | both | present | yes |
+| ArgumentInit | getValue | both (changed) | present | yes |
+| ArgumentInit | isComplete | both | present | yes |
+| ArgumentInit | isConcrete | both | present | yes |
+| ArgumentInit | isNamed | both | present | — |
+| ArgumentInit | isPositional | both | present | yes |
 | ArgumentInit | resolveReferences | both (changed) | excluded | — |
 | BinOpInit | CompareInit | both (changed) | excluded | — |
 | BinOpInit | Fold | both (changed) | excluded | — |
@@ -39,7 +39,7 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 | BinOpInit | getListConcat | both (changed) | excluded | — |
 | BinOpInit | getNumOperands | 17 | present | yes |
 | BinOpInit | getOpcode | both | present | yes |
-| BinOpInit | getOperand | 17 | gap | yes |
+| BinOpInit | getOperand | 17 | present | yes |
 | BinOpInit | getRHS | both (changed) | present | yes |
 | BinOpInit | getStrConcat | both (changed) | excluded | — |
 | BinOpInit | resolveReferences | both (changed) | excluded | — |
@@ -63,7 +63,7 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 | BitsInit | get | both (changed) | excluded | yes |
 | BitsInit | getAsString | both | present | yes |
 | BitsInit | getBit | both (changed) | present | yes |
-| BitsInit | getBits | 21 | gap | — |
+| BitsInit | getBits | 21 | present | yes |
 | BitsInit | getNumBits | both | present | yes |
 | BitsInit | isComplete | both | present | yes |
 | BitsInit | isConcrete | both | present | yes |
@@ -77,39 +77,39 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 | CondOpInit | Profile | both | excluded | — |
 | CondOpInit | arg_begin | both | excluded | — |
 | CondOpInit | arg_end | both | excluded | — |
-| CondOpInit | case_empty | both | gap | — |
-| CondOpInit | case_size | both | gap | — |
-| CondOpInit | classof | both | excluded | yes |
+| CondOpInit | case_empty | both | present | — |
+| CondOpInit | case_size | both | present | — |
+| CondOpInit | classof | both | present | yes |
 | CondOpInit | get | both (changed) | excluded | yes |
-| CondOpInit | getAsString | both | gap | yes |
-| CondOpInit | getBit | both (changed) | gap | yes |
-| CondOpInit | getCond | both (changed) | gap | — |
-| CondOpInit | getCondAndVals | 21 | gap | — |
-| CondOpInit | getConds | both (changed) | gap | — |
-| CondOpInit | getNumConds | both | gap | — |
-| CondOpInit | getVal | both (changed) | gap | — |
-| CondOpInit | getValType | both (changed) | gap | — |
-| CondOpInit | getVals | both (changed) | gap | — |
-| CondOpInit | isComplete | both | gap | yes |
-| CondOpInit | isConcrete | both | gap | yes |
+| CondOpInit | getAsString | both | present | yes |
+| CondOpInit | getBit | both (changed) | present | yes |
+| CondOpInit | getCond | both (changed) | present | yes |
+| CondOpInit | getCondAndVals | 21 | present | yes |
+| CondOpInit | getConds | both (changed) | present | — |
+| CondOpInit | getNumConds | both | present | yes |
+| CondOpInit | getVal | both (changed) | present | — |
+| CondOpInit | getValType | both (changed) | present | yes |
+| CondOpInit | getVals | both (changed) | present | yes |
+| CondOpInit | isComplete | both | present | yes |
+| CondOpInit | isConcrete | both | present | yes |
 | CondOpInit | name_begin | both | excluded | — |
 | CondOpInit | name_end | both | excluded | — |
 | CondOpInit | resolveReferences | both (changed) | excluded | — |
-| CondOpInit | val_empty | both | gap | — |
-| CondOpInit | val_size | both | gap | — |
+| CondOpInit | val_empty | both | present | — |
+| CondOpInit | val_size | both | present | — |
 | DagInit | Profile | both | excluded | — |
 | DagInit | arg_begin | both | excluded | — |
-| DagInit | arg_empty | both | gap | — |
+| DagInit | arg_empty | both | present | — |
 | DagInit | arg_end | both | excluded | — |
-| DagInit | arg_size | both | gap | — |
+| DagInit | arg_size | both | present | — |
 | DagInit | classof | both | present | yes |
 | DagInit | get | both (changed) | excluded | yes |
 | DagInit | getArg | both (changed) | present | yes |
-| DagInit | getArgAndNames | 21 | gap | — |
+| DagInit | getArgAndNames | 21 | present | yes |
 | DagInit | getArgName | both (changed) | present | — |
-| DagInit | getArgNameStr | both | gap | — |
+| DagInit | getArgNameStr | both | present | yes |
 | DagInit | getArgNames | both (changed) | present | — |
-| DagInit | getArgNo | both | gap | — |
+| DagInit | getArgNo | both | present | yes |
 | DagInit | getArgs | both (changed) | present | — |
 | DagInit | getAsString | both | present | yes |
 | DagInit | getBit | both (changed) | present | yes |
@@ -117,12 +117,12 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 | DagInit | getNameStr | both | present | — |
 | DagInit | getNumArgs | both | present | yes |
 | DagInit | getOperator | both (changed) | present | yes |
-| DagInit | getOperatorAsDef | both (changed) | gap | — |
+| DagInit | getOperatorAsDef | both (changed) | present | yes |
 | DagInit | isConcrete | both | present | yes |
 | DagInit | name_begin | both | excluded | — |
-| DagInit | name_empty | 17 | gap | — |
+| DagInit | name_empty | 17 | present | — |
 | DagInit | name_end | both | excluded | — |
-| DagInit | name_size | 17 | gap | — |
+| DagInit | name_size | 17 | present | — |
 | DagInit | resolveReferences | both (changed) | excluded | — |
 | DagRecTy | classof | both | excluded | yes |
 | DagRecTy | get | both (changed) | excluded | yes |
@@ -133,54 +133,54 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 | DefInit | getAsString | both | present | yes |
 | DefInit | getBit | both (changed) | present | yes |
 | DefInit | getDef | both (changed) | present | yes |
-| DefInit | getFieldType | both (changed) | gap | — |
+| DefInit | getFieldType | both (changed) | present | yes |
 | DefInit | isConcrete | both | present | yes |
 | ExistsOpInit | Fold | both (changed) | excluded | — |
 | ExistsOpInit | Profile | both | excluded | — |
-| ExistsOpInit | classof | both | excluded | yes |
+| ExistsOpInit | classof | both | present | yes |
 | ExistsOpInit | get | both (changed) | excluded | yes |
-| ExistsOpInit | getAsString | both | gap | yes |
-| ExistsOpInit | getBit | both (changed) | gap | yes |
-| ExistsOpInit | isComplete | both | gap | yes |
+| ExistsOpInit | getAsString | both | present | yes |
+| ExistsOpInit | getBit | both (changed) | present | yes |
+| ExistsOpInit | isComplete | both | present | yes |
 | ExistsOpInit | resolveReferences | both (changed) | excluded | — |
 | FieldInit | Fold | both (changed) | excluded | — |
-| FieldInit | classof | both | excluded | yes |
+| FieldInit | classof | both | present | yes |
 | FieldInit | get | both (changed) | excluded | yes |
-| FieldInit | getAsString | both | gap | yes |
-| FieldInit | getBit | both (changed) | gap | yes |
-| FieldInit | getFieldName | both (changed) | gap | — |
-| FieldInit | getRecord | both (changed) | gap | — |
-| FieldInit | isConcrete | both | gap | yes |
+| FieldInit | getAsString | both | present | yes |
+| FieldInit | getBit | both (changed) | present | yes |
+| FieldInit | getFieldName | both (changed) | present | yes |
+| FieldInit | getRecord | both (changed) | present | yes |
+| FieldInit | isConcrete | both | present | yes |
 | FieldInit | resolveReferences | both (changed) | excluded | — |
 | FoldOpInit | Fold | both (changed) | excluded | — |
 | FoldOpInit | Profile | both | excluded | — |
-| FoldOpInit | classof | both | excluded | yes |
+| FoldOpInit | classof | both | present | yes |
 | FoldOpInit | get | both (changed) | excluded | yes |
-| FoldOpInit | getAsString | both | gap | yes |
-| FoldOpInit | getBit | both (changed) | gap | yes |
-| FoldOpInit | isComplete | both | gap | yes |
+| FoldOpInit | getAsString | both | present | yes |
+| FoldOpInit | getBit | both (changed) | present | yes |
+| FoldOpInit | isComplete | both | present | yes |
 | FoldOpInit | resolveReferences | both (changed) | excluded | — |
 | Init | convertInitializerBitRange | both (changed) | excluded | — |
 | Init | convertInitializerTo | both (changed) | excluded | — |
 | Init | dump | both | excluded | — |
 | Init | getAsString | both | present | yes |
-| Init | getAsUnquotedString | both | gap | — |
+| Init | getAsUnquotedString | both | present | — |
 | Init | getBit | both (changed) | present | yes |
 | Init | getCastTo | both (changed) | excluded | — |
-| Init | getFieldType | both (changed) | gap | — |
+| Init | getFieldType | both (changed) | present | yes |
 | Init | getKind | both | present | — |
-| Init | getRecordKeeper | both | gap | yes |
-| Init | isComplete | both | gap | yes |
+| Init | getRecordKeeper | both | present | yes |
+| Init | isComplete | both | present | yes |
 | Init | isConcrete | both | present | yes |
 | Init | print | both | excluded | — |
 | Init | resolveReferences | both (changed) | excluded | — |
 | InstancesOpInit | Fold | 21 | excluded | — |
 | InstancesOpInit | Profile | 21 | excluded | — |
-| InstancesOpInit | classof | 21 | excluded | yes |
+| InstancesOpInit | classof | 21 | present | yes |
 | InstancesOpInit | get | 21 | excluded | yes |
-| InstancesOpInit | getAsString | 21 | gap | yes |
-| InstancesOpInit | getBit | 21 | gap | yes |
-| InstancesOpInit | isComplete | 21 | gap | yes |
+| InstancesOpInit | getAsString | 21 | present | yes |
+| InstancesOpInit | getBit | 21 | present | yes |
+| InstancesOpInit | isComplete | 21 | present | yes |
 | InstancesOpInit | resolveReferences | 21 | excluded | — |
 | IntInit | classof | both | present | yes |
 | IntInit | convertInitializerBitRange | both (changed) | excluded | — |
@@ -196,11 +196,11 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 | IntRecTy | typeIsConvertibleTo | both | present | yes |
 | IsAOpInit | Fold | both (changed) | excluded | — |
 | IsAOpInit | Profile | both | excluded | — |
-| IsAOpInit | classof | both | excluded | yes |
+| IsAOpInit | classof | both | present | yes |
 | IsAOpInit | get | both (changed) | excluded | yes |
-| IsAOpInit | getAsString | both | gap | yes |
-| IsAOpInit | getBit | both (changed) | gap | yes |
-| IsAOpInit | isComplete | both | gap | yes |
+| IsAOpInit | getAsString | both | present | yes |
+| IsAOpInit | getBit | both (changed) | present | yes |
+| IsAOpInit | isComplete | both | present | yes |
 | IsAOpInit | resolveReferences | both (changed) | excluded | — |
 | ListInit | Profile | both | excluded | — |
 | ListInit | begin | both | excluded | — |
@@ -214,7 +214,7 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 | ListInit | getElement | both (changed) | present | yes |
 | ListInit | getElementAsRecord | both (changed) | present | yes |
 | ListInit | getElementType | both (changed) | present | yes |
-| ListInit | getElements | 21 | gap | — |
+| ListInit | getElements | 21 | present | yes |
 | ListInit | getValues | both (changed) | present | yes |
 | ListInit | isComplete | both | present | yes |
 | ListInit | isConcrete | both | present | yes |
@@ -230,10 +230,10 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 | OpInit | clone | 17 | excluded | — |
 | OpInit | getBit | both (changed) | present | yes |
 | OpInit | getNumOperands | 17 | present | yes |
-| OpInit | getOperand | 17 | gap | yes |
+| OpInit | getOperand | 17 | present | yes |
 | RecTy | dump | both | excluded | — |
 | RecTy | getAsString | both | present | yes |
-| RecTy | getListTy | both (changed) | gap | — |
+| RecTy | getListTy | both (changed) | present | yes |
 | RecTy | getRecTyKind | both | present | yes |
 | RecTy | getRecordKeeper | both | present | yes |
 | RecTy | print | both | excluded | — |
@@ -259,7 +259,7 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 | Record | getDumps | 21 | present | yes |
 | Record | getFieldLoc | both | present | yes |
 | Record | getForwardDeclarationLocs | both | present | yes |
-| Record | getID | both | present | — |
+| Record | getID | both | present | yes |
 | Record | getLoc | both | present | yes |
 | Record | getName | both | present | yes |
 | Record | getNameInit | both (changed) | present | — |
@@ -355,14 +355,14 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 | SetTheory | expand | both (changed) | present | yes |
 | StringInit | classof | both | present | yes |
 | StringInit | convertInitializerTo | both (changed) | excluded | — |
-| StringInit | determineFormat | both | gap | — |
+| StringInit | determineFormat | both | present | — |
 | StringInit | get | both (changed) | excluded | yes |
 | StringInit | getAsString | both | present | yes |
 | StringInit | getAsUnquotedString | both | present | — |
 | StringInit | getBit | both (changed) | present | yes |
 | StringInit | getFormat | both | present | — |
 | StringInit | getValue | both | present | yes |
-| StringInit | hasCodeFormat | both | gap | — |
+| StringInit | hasCodeFormat | both | present | — |
 | StringInit | isConcrete | both | present | yes |
 | StringRecTy | classof | both | excluded | yes |
 | StringRecTy | get | both (changed) | excluded | yes |
@@ -378,16 +378,16 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 | TernOpInit | getMHS | both (changed) | present | yes |
 | TernOpInit | getNumOperands | 17 | present | yes |
 | TernOpInit | getOpcode | both | present | yes |
-| TernOpInit | getOperand | 17 | gap | yes |
+| TernOpInit | getOperand | 17 | present | yes |
 | TernOpInit | getRHS | both (changed) | present | yes |
-| TernOpInit | isComplete | both | gap | yes |
+| TernOpInit | isComplete | both | present | yes |
 | TernOpInit | resolveReferences | both (changed) | excluded | — |
 | TypedInit | classof | both | present | yes |
 | TypedInit | convertInitializerBitRange | both (changed) | excluded | — |
 | TypedInit | convertInitializerTo | both (changed) | excluded | — |
 | TypedInit | getCastTo | both (changed) | excluded | — |
-| TypedInit | getFieldType | both (changed) | gap | — |
-| TypedInit | getRecordKeeper | both | gap | yes |
+| TypedInit | getFieldType | both (changed) | present | yes |
+| TypedInit | getRecordKeeper | both | present | yes |
 | TypedInit | getType | both (changed) | present | yes |
 | UnOpInit | Fold | both (changed) | excluded | — |
 | UnOpInit | Profile | both | excluded | — |
@@ -405,8 +405,8 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 | UnsetInit | getAsString | both | present | yes |
 | UnsetInit | getBit | both (changed) | present | yes |
 | UnsetInit | getCastTo | both (changed) | excluded | — |
-| UnsetInit | getRecordKeeper | both | gap | yes |
-| UnsetInit | isComplete | both | gap | yes |
+| UnsetInit | getRecordKeeper | both | present | yes |
+| UnsetInit | isComplete | both | present | yes |
 | UnsetInit | isConcrete | both | present | yes |
 | VarBitInit | classof | both | present | yes |
 | VarBitInit | get | both (changed) | excluded | yes |
@@ -417,16 +417,16 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 | VarBitInit | resolveReferences | both (changed) | excluded | — |
 | VarDefInit | Fold | both (changed) | excluded | — |
 | VarDefInit | Profile | both | excluded | — |
-| VarDefInit | args | both (changed) | gap | yes |
+| VarDefInit | args | both (changed) | present | yes |
 | VarDefInit | args_begin | both | excluded | — |
-| VarDefInit | args_empty | both | gap | — |
+| VarDefInit | args_empty | both | present | — |
 | VarDefInit | args_end | both | excluded | — |
-| VarDefInit | args_size | both | gap | — |
-| VarDefInit | classof | both | excluded | yes |
+| VarDefInit | args_size | both | present | — |
+| VarDefInit | classof | both | present | yes |
 | VarDefInit | get | both (changed) | excluded | yes |
-| VarDefInit | getArg | both (changed) | gap | yes |
-| VarDefInit | getAsString | both | gap | yes |
-| VarDefInit | getBit | both (changed) | gap | yes |
+| VarDefInit | getArg | both (changed) | present | yes |
+| VarDefInit | getAsString | both | present | yes |
+| VarDefInit | getBit | both (changed) | present | yes |
 | VarDefInit | resolveReferences | both (changed) | excluded | — |
 | VarInit | classof | both | present | yes |
 | VarInit | get | both (changed) | excluded | yes |

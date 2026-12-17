@@ -1,13 +1,24 @@
 #include "Containers.h"
+#include <pybind11/stl.h>
 namespace tg {
 py::object wrap(Owner C, const Init *P) {
   return dispatch<Init, BitInit, BitsInit, IntInit, StringInit, DefInit,
                   ListInit, DagInit, VarBitInit, VarInit, BinOpInit, UnOpInit,
-                  TernOpInit, UnsetInit, TypedInit>(C, P);
+                  TernOpInit, UnsetInit, ArgumentInit, AnonymousNameInit,
+                  CondOpInit, FieldInit, VarDefInit, FoldOpInit, IsAOpInit,
+                  ExistsOpInit,
+#if LLVM_VERSION_MAJOR >= 21
+                  InstancesOpInit,
+#endif
+                  TypedInit>(C, P);
 }
 void bindInit(py::module_ &M) {
   using Kind = decltype(std::declval<Init>().getKind());
   py::enum_<Kind>(M, "InitKind")
+      .value("IK_ArgumentInit", Kind::IK_ArgumentInit)
+#if LLVM_VERSION_MAJOR >= 21
+      .value("IK_InstancesOpInit", Kind::IK_InstancesOpInit)
+#endif
       .value("IK_First", Kind::IK_First)
       .value("IK_FirstTypedInit", Kind::IK_FirstTypedInit)
       .value("IK_BitInit", Kind::IK_BitInit)
@@ -34,6 +45,14 @@ void bindInit(py::module_ &M) {
       .value("IK_LastTypedInit", Kind::IK_LastTypedInit)
       .value("IK_UnsetInit", Kind::IK_UnsetInit);
   py::enum_<UnOpInit::UnaryOp>(M, "UnaryOp")
+      .value("TOLOWER", UnOpInit::TOLOWER)
+      .value("TOUPPER", UnOpInit::TOUPPER)
+      .value("LOG2", UnOpInit::LOG2)
+#if LLVM_VERSION_MAJOR >= 21
+      .value("REPR", UnOpInit::REPR)
+      .value("LISTFLATTEN", UnOpInit::LISTFLATTEN)
+      .value("INITIALIZED", UnOpInit::INITIALIZED)
+#endif
       .value("CAST", UnOpInit::CAST)
       .value("NOT", UnOpInit::NOT)
       .value("HEAD", UnOpInit::HEAD)
@@ -42,6 +61,22 @@ void bindInit(py::module_ &M) {
       .value("EMPTY", UnOpInit::EMPTY)
       .value("GETDAGOP", UnOpInit::GETDAGOP);
   py::enum_<BinOpInit::BinaryOp>(M, "BinaryOp")
+      .value("DIV", BinOpInit::DIV)
+      .value("LISTSPLAT", BinOpInit::LISTSPLAT)
+      .value("LISTREMOVE", BinOpInit::LISTREMOVE)
+      .value("LISTELEM", BinOpInit::LISTELEM)
+      .value("LISTSLICE", BinOpInit::LISTSLICE)
+      .value("RANGEC", BinOpInit::RANGEC)
+      .value("INTERLEAVE", BinOpInit::INTERLEAVE)
+      .value("CONCAT", BinOpInit::CONCAT)
+      .value("GETDAGARG", BinOpInit::GETDAGARG)
+      .value("GETDAGNAME", BinOpInit::GETDAGNAME)
+      .value("SETDAGOP", BinOpInit::SETDAGOP)
+#if LLVM_VERSION_MAJOR >= 21
+      .value("MATCH", BinOpInit::MATCH)
+#else
+      .value("RANGE", BinOpInit::RANGE)
+#endif
       .value("ADD", BinOpInit::ADD)
       .value("SUB", BinOpInit::SUB)
       .value("MUL", BinOpInit::MUL)
@@ -59,10 +94,33 @@ void bindInit(py::module_ &M) {
       .value("LE", BinOpInit::LE)
       .value("GT", BinOpInit::GT)
       .value("GE", BinOpInit::GE);
+  py::enum_<TernOpInit::TernaryOp>(M, "TernaryOp")
+      .value("SUBST", TernOpInit::SUBST)
+      .value("FOREACH", TernOpInit::FOREACH)
+      .value("FILTER", TernOpInit::FILTER)
+      .value("IF", TernOpInit::IF)
+      .value("DAG", TernOpInit::DAG)
+      .value("SUBSTR", TernOpInit::SUBSTR)
+      .value("FIND", TernOpInit::FIND)
+      .value("SETDAGARG", TernOpInit::SETDAGARG)
+      .value("SETDAGNAME", TernOpInit::SETDAGNAME)
+#if LLVM_VERSION_MAJOR >= 21
+      .value("RANGE", TernOpInit::RANGE)
+#endif
+      ;
   py::enum_<StringInit::StringFormat>(M, "StringFormat")
       .value("SF_String", StringInit::StringFormat::SF_String)
       .value("SF_Code", StringInit::StringFormat::SF_Code);
   py::class_<View<Init>>(M, "Init")
+      .def("getRecordKeeper", [](View<Init> V) { return V.Ctx; })
+      .def("getAsUnquotedString",
+           [](View<Init> V) { return V->getAsUnquotedString(); })
+      .def("isComplete", [](View<Init> V) { return V->isComplete(); })
+      .def("getFieldType",
+           [](View<Init> V, std::string N) {
+             return wrap(V.Ctx,
+                         V->getFieldType(StringInit::get(V.Ctx->Records, N)));
+           })
       .def("getAsString", [](View<Init> V) { return V->getAsString(); })
       .def("isConcrete", [](View<Init> V) { return V->isConcrete(); })
       .def("getKind", [](View<Init> V) { return V->getKind(); })
@@ -88,6 +146,13 @@ void bindInit(py::module_ &M) {
   py::class_<View<BitInit>, View<TypedInit>>(M, "BitInit")
       .def("getValue", [](View<BitInit> V) { return V->getValue(); });
   py::class_<View<BitsInit>, View<TypedInit>>(M, "BitsInit")
+      .def("getBits",
+           [](View<BitsInit> V) {
+             InitVector Out;
+             for (unsigned I = 0; I < V->getNumBits(); ++I)
+               Out.push_back(wrap(V.Ctx, V->getBit(I)));
+             return Out;
+           })
       .def("getNumBits", [](View<BitsInit> V) { return V->getNumBits(); })
       .def("isComplete", [](View<BitsInit> V) { return V->isComplete(); })
       .def("allInComplete",
@@ -101,6 +166,9 @@ void bindInit(py::module_ &M) {
           py::arg("RK").none(false), py::arg("Value"))
       .def("getValue", [](View<IntInit> V) { return V->getValue(); });
   py::class_<View<StringInit>, View<TypedInit>>(M, "StringInit")
+      .def_static("determineFormat", &StringInit::determineFormat)
+      .def("hasCodeFormat",
+           [](View<StringInit> V) { return V->hasCodeFormat(); })
       .def("getValue", [](View<StringInit> V) { return V->getValue().str(); })
       .def("getFormat", [](View<StringInit> V) { return V->getFormat(); })
       .def("getAsUnquotedString",
@@ -145,8 +213,36 @@ void bindInit(py::module_ &M) {
           Out.push_back(wrap(V.Ctx, V->getElement(I)));
         return Out;
       });
+  M.attr("ListInit").attr("getElements") = M.attr("ListInit").attr("getValues");
   using Dag = View<DagInit>;
   py::class_<Dag, View<TypedInit>>(M, "DagInit")
+      .def("getArgNameStr",
+           [](Dag V, unsigned I) {
+             if (I >= V->getArgNames().size())
+               throw py::index_error();
+             return V->getArgNameStr(I).str();
+           })
+      .def("getArgNo",
+           [](Dag V, std::string Name) { return V->getArgNo(Name); })
+      .def("getOperatorAsDef",
+           [](Dag V) {
+             auto *D = dyn_cast<DefInit>(V->getOperator());
+             if (!D)
+               throw py::type_error("DAG operator is not a def");
+             return wrap(V.Ctx, D->getDef());
+           })
+      .def("arg_empty", [](Dag V) { return V->getArgs().empty(); })
+      .def("name_empty", [](Dag V) { return V->getArgNames().empty(); })
+      .def("arg_size", [](Dag V) { return V->getArgs().size(); })
+      .def("name_size", [](Dag V) { return V->getArgNames().size(); })
+      .def("getArgAndNames",
+           [](Dag V) {
+             py::list Out;
+             for (unsigned I = 0; I < V->getNumArgs(); ++I)
+               Out.append(py::make_tuple(wrap(V.Ctx, V->getArg(I)),
+                                         wrap(V.Ctx, V->getArgName(I))));
+             return Out;
+           })
       .def("getOperator", [](Dag V) { return wrap(V.Ctx, V->getOperator()); })
       .def("getName", [](Dag V) { return wrap(V.Ctx, V->getName()); })
       .def("getNameStr", [](Dag V) { return V->getNameStr().str(); })
@@ -177,6 +273,25 @@ void bindInit(py::module_ &M) {
         return Out;
       });
   py::class_<View<OpInit>, View<TypedInit>>(M, "OpInit")
+      .def("getOperand",
+           [](View<OpInit> V, unsigned I) {
+             if (auto *U = dyn_cast<UnOpInit>(V.Ptr)) {
+               if (I)
+                 throw py::index_error();
+               return wrap(V.Ctx, U->getOperand());
+             }
+             if (auto *B = dyn_cast<BinOpInit>(V.Ptr)) {
+               if (I >= 2)
+                 throw py::index_error();
+               return wrap(V.Ctx, I ? B->getRHS() : B->getLHS());
+             }
+             auto *T = cast<TernOpInit>(V.Ptr);
+             if (I >= 3)
+               throw py::index_error();
+             return wrap(V.Ctx, I == 0   ? T->getLHS()
+                                : I == 1 ? T->getMHS()
+                                         : T->getRHS());
+           })
       .def("getNumOperands", [](View<OpInit> V) {
         return isa<UnOpInit>(V.Ptr) ? 1 : isa<BinOpInit>(V.Ptr) ? 2 : 3;
       });
@@ -187,8 +302,14 @@ void bindInit(py::module_ &M) {
            [](View<BinOpInit> V) { return wrap(V.Ctx, V->getRHS()); });
   py::class_<View<UnOpInit>, View<OpInit>>(M, "UnOpInit")
       .def("getOpcode", [](View<UnOpInit> V) { return V->getOpcode(); })
-      .def("getOperand",
-           [](View<UnOpInit> V) { return wrap(V.Ctx, V->getOperand()); });
+      .def(
+          "getOperand",
+          [](View<UnOpInit> V, unsigned I) {
+            if (I)
+              throw py::index_error();
+            return wrap(V.Ctx, V->getOperand());
+          },
+          py::arg("index") = 0);
   py::class_<View<TernOpInit>, View<OpInit>>(M, "TernOpInit")
       .def("getOpcode", [](View<TernOpInit> V) { return V->getOpcode(); })
       .def("getLHS",
@@ -197,5 +318,98 @@ void bindInit(py::module_ &M) {
            [](View<TernOpInit> V) { return wrap(V.Ctx, V->getMHS()); })
       .def("getRHS",
            [](View<TernOpInit> V) { return wrap(V.Ctx, V->getRHS()); });
+
+  using Arg = View<ArgumentInit>;
+  py::class_<Arg, View<Init>>(M, "ArgumentInit")
+      .def("isNamed", [](Arg V) { return V->isNamed(); })
+      .def("isPositional", [](Arg V) { return V->isPositional(); })
+      .def("getName",
+           [](Arg V) {
+             if (!V->isNamed())
+               throw py::value_error("Positional argument");
+             return wrap(V.Ctx, V->getName());
+           })
+      .def("getIndex",
+           [](Arg V) {
+             if (!V->isPositional())
+               throw py::value_error("Named argument");
+             return V->getIndex();
+           })
+      .def("getValue", [](Arg V) { return wrap(V.Ctx, V->getValue()); });
+  using Typed = View<TypedInit>;
+  py::class_<View<AnonymousNameInit>, Typed>(M, "AnonymousNameInit")
+      .def("getNameInit",
+           [](View<AnonymousNameInit> V) {
+             return wrap(V.Ctx, V->getNameInit());
+           })
+      .def("getValue", [](View<AnonymousNameInit> V) { return V->getValue(); });
+  py::class_<View<FieldInit>, Typed>(M, "FieldInit")
+      .def("getRecord",
+           [](View<FieldInit> V) { return wrap(V.Ctx, V->getRecord()); })
+      .def("getFieldName",
+           [](View<FieldInit> V) { return wrap(V.Ctx, V->getFieldName()); });
+  using Var = View<VarDefInit>;
+  py::class_<Var, Typed>(M, "VarDefInit")
+      .def("args_size", [](Var V) { return V->args_size(); })
+      .def("args_empty", [](Var V) { return V->args_empty(); })
+      .def("args",
+           [](Var V) {
+             InitVector Out;
+             for (auto *P : V->args())
+               Out.push_back(wrap(V.Ctx, P));
+             return Out;
+           })
+      .def("getArg", [](Var V, unsigned I) {
+        if (I >= V->args_size())
+          throw py::index_error();
+        return wrap(V.Ctx, V->getArg(I));
+      });
+  using Cond = View<CondOpInit>;
+  py::class_<Cond, Typed>(M, "CondOpInit")
+      .def("getNumConds", [](Cond V) { return V->getNumConds(); })
+      .def("getValType", [](Cond V) { return wrap(V.Ctx, V->getValType()); })
+      .def("case_size", [](Cond V) { return V->getNumConds(); })
+      .def("case_empty", [](Cond V) { return !V->getNumConds(); })
+      .def("val_size", [](Cond V) { return V->getNumConds(); })
+      .def("val_empty", [](Cond V) { return !V->getNumConds(); })
+      .def("getCond",
+           [](Cond V, unsigned I) {
+             if (I >= V->getNumConds())
+               throw py::index_error();
+             return wrap(V.Ctx, V->getCond(I));
+           })
+      .def("getVal",
+           [](Cond V, unsigned I) {
+             if (I >= V->getNumConds())
+               throw py::index_error();
+             return wrap(V.Ctx, V->getVal(I));
+           })
+      .def("getConds",
+           [](Cond V) {
+             InitVector Out;
+             for (unsigned I = 0; I < V->getNumConds(); ++I)
+               Out.push_back(wrap(V.Ctx, V->getCond(I)));
+             return Out;
+           })
+      .def("getVals",
+           [](Cond V) {
+             InitVector Out;
+             for (unsigned I = 0; I < V->getNumConds(); ++I)
+               Out.push_back(wrap(V.Ctx, V->getVal(I)));
+             return Out;
+           })
+      .def("getCondAndVals", [](Cond V) {
+        py::list Out;
+        for (unsigned I = 0; I < V->getNumConds(); ++I)
+          Out.append(py::make_tuple(wrap(V.Ctx, V->getCond(I)),
+                                    wrap(V.Ctx, V->getVal(I))));
+        return Out;
+      });
+  py::class_<View<FoldOpInit>, Typed>(M, "FoldOpInit");
+  py::class_<View<ExistsOpInit>, Typed>(M, "ExistsOpInit");
+  py::class_<View<IsAOpInit>, Typed>(M, "IsAOpInit");
+#if LLVM_VERSION_MAJOR >= 21
+  py::class_<View<InstancesOpInit>, Typed>(M, "InstancesOpInit");
+#endif
 }
 } // namespace tg
