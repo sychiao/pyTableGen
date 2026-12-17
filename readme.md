@@ -110,3 +110,23 @@ CondOpInit.getCondAndVals and DagInit.getArgAndNames return ordered pairs.
 TernOpInit.getOpcode returns a TernaryOp. Opcode members follow the LLVM
 version used to build the extension. InstancesOpInit requires LLVM 21.
 The stubs describe the union of both supported versions.
+
+## Evaluating TableGen sets
+
+SetTheory.evaluate accepts a single Init or an iterable of initializers.
+It returns a RecordVector with duplicates removed in first-seen order.
+SetTheory.expand returns None when a record has no matching expander.
+
+```python
+st = tg.SetTheory()
+st.addFieldExpander("Group", "members")
+st.addOperator("reverse", lambda theory, dag: theory.evaluate(dag.getArgs()[::-1]))
+records = st.evaluate(keeper.getDef("Example").getValueAsDag("expression"))
+```
+
+Operators receive (theory, dag) and return an iterable of records from that
+theory's context or None. Changing registrations invalidates cached expansions.
+Callback failures propagate to Python after LLVM returns and discard partially
+cached results. Field names are owned by the adapter. The built-in sequence
+operator accepts one %d or %u decimal placeholder and a positive stride.
+Invalid set expressions raise Python exceptions before LLVM's fatal diagnostics.

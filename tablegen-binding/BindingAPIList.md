@@ -110,7 +110,7 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 | DagInit | getArgNameStr | both | present | yes |
 | DagInit | getArgNames | both (changed) | present | — |
 | DagInit | getArgNo | both | present | yes |
-| DagInit | getArgs | both (changed) | present | — |
+| DagInit | getArgs | both (changed) | present | yes |
 | DagInit | getAsString | both | present | yes |
 | DagInit | getBit | both (changed) | present | yes |
 | DagInit | getName | both (changed) | present | yes |
@@ -350,8 +350,8 @@ Public method names declared in Record.h and SetTheory.h, grouped across overloa
 | RecordVal | setValue | both (changed) | excluded | — |
 | SetTheory | addExpander | both | present | yes |
 | SetTheory | addFieldExpander | both | present | yes |
-| SetTheory | addOperator | both | excluded | — |
-| SetTheory | evaluate | both (changed) | gap | — |
+| SetTheory | addOperator | both | present | yes |
+| SetTheory | evaluate | both (changed) | present | yes |
 | SetTheory | expand | both (changed) | present | yes |
 | StringInit | classof | both | present | yes |
 | StringInit | convertInitializerTo | both (changed) | excluded | — |
