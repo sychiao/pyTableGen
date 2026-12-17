@@ -81,3 +81,13 @@ They default to OFF for normal builds. Enable CMAKE_EXPORT_COMPILE_COMMANDS
 for clang-tidy. The sanitizer target preloads ASan into the test interpreter
 and runs LeakSanitizer after garbage collection, before interpreter teardown.
 UBSan halts on errors. Its vptr check requires LLVM RTTI and is excluded.
+
+## Diagnostics
+
+Use `tablegen.binding.parse(filename, include_dirs=(), macros=())` for Python
+exceptions. Missing input raises OSError, ordinary parser diagnostics raise
+SyntaxError with filename, line, offset and text, and warnings use UserWarning.
+The strict entry point adjusts main-file line numbers for macro prefixes.
+ParseTableGen keeps returning None for file and parse errors.
+LLVM fatal exits and assertions are outside the SourceMgr diagnostic callback.
+Use process isolation for untrusted input.
