@@ -73,3 +73,11 @@ add_custom_target(format-pytablegen
 add_custom_target(tidy-pytablegen
   COMMAND clang-tidy -p "${CMAKE_BINARY_DIR}" ${binding_cpp}
   VERBATIM USES_TERMINAL)
+
+# Keep modules and type information alongside the matching native extension.
+set(package_dir "${CMAKE_CURRENT_SOURCE_DIR}/../pyTableGen/src/tablegen")
+file(GLOB python_sources CONFIGURE_DEPENDS "${package_dir}/*.py" "${package_dir}/*.pyi")
+foreach(source IN LISTS python_sources)
+  get_filename_component(filename "${source}" NAME)
+  configure_file("${source}" "python/tablegen/${filename}" COPYONLY)
+endforeach()
