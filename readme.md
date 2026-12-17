@@ -6,11 +6,44 @@ py-TableGen provide an binding for tablegen, so we can develop tablegen backend 
 And we can use python to analysis exists td file(table describption), and edit them.
 An python based embedded TableGEn-like language also provide.
 
-## Install and Build
-pyTableGen binding to LLVMTableGen and source of TableGen, 
-so it need to build with LLVM, python code will copy to build directory.
-just `add_subdirectoy` to LLVM repo.
+## Build and test
 
+Use CMake 3.22+, C++17, Python 3.10+ with development headers, pybind11 and pytest.
+LLVM 17 and 21 can be built with LLVM_ENABLE_RTTI=OFF. The extension uses RTTI
+for local view classes only. LLVM's classof checks select the Python subtype.
+The SetTheory callback adapter is compiled separately without RTTI.
+
+### Standalone
+
+Use an installed LLVM development package including LLVMTableGen, or point
+LLVM_DIR at a configured LLVM build after building the LLVMTableGen target.
+Use a different build directory per LLVM version.
+
+```sh
+python -m pip install pybind11 pytest
+BUILD_DIR=build/17 bash build.sh -G Ninja -DLLVM_DIR="$(llvm-config-17 --cmakedir)"
+export PYTHONPATH="$PWD/build/17/tablegen-binding/python"
+python -c 'import tablegen.binding as tg; print(tg.__file__)'
+```
+
+### LLVM external project
+
+From the pyTableGen repository, with LLVM_PROJECT pointing at the upstream
+monorepo, run these commands. No symlink or LLVM source edits are needed.
+
+```sh
+cmake -S "$LLVM_PROJECT/llvm" -B build/llvm -G Ninja \
+  -DLLVM_EXTERNAL_PROJECTS=pytablegen \
+  -DLLVM_EXTERNAL_PYTABLEGEN_SOURCE_DIR="$PWD" \
+  -DLLVM_ENABLE_RTTI=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build/llvm --target check-pytablegen --parallel 2
+```
+
+Both modes build the extension outside the checkout's Python sources.
+The public TableGen parser accepts no macro argument. ParseTableGen prepends
+one #define per distinct macro name, so main-file diagnostic line numbers
+increase by that count. getLLVMSourceLoc may return an empty string for an
+installed package. Pass explicit include directories in that case.
 
 # Progress Record
 ## TableGen Binding
