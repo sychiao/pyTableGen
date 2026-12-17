@@ -3,6 +3,9 @@
 Use Python to parse LLVM TableGen files, inspect records and implement
 backends. The binding exposes read-only views of parsed records.
 
+See the [RV32 DLA example](examples/riscv-dla/README.md) for Python instantiation,
+completion stubs, multi-file emission and LLVM backend checks.
+
 ## Build and test
 
 Use CMake 3.22+, C++17, Python 3.10+ with development headers, pybind11 and pytest.
