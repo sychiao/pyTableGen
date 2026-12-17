@@ -1,260 +1,201 @@
-#include <pybind11/detail/common.h>
-#include <pybind11/pybind11.h>
-
-#include "BindImpl.h"
-#include "BindType.h"
-
-#include "llvm/Support/Casting.h"
-#include "llvm/TableGen/Record.h"
-
-#include <string>
-
-namespace py = pybind11;
-using namespace llvm;
-
-namespace {
-
-std::string getValue(StringInit &Self) { return Self.getValue().str(); }
-
-std::string getAsString(StringInit &Self) { return Self.getAsString(); }
-
-std::string getAsUnquotedString(StringInit &Self) {
-  return Self.getAsUnquotedString();
+#include "Containers.h"
+namespace tg {
+py::object wrap(Owner C, const Init *P) {
+  return dispatch<Init, BitInit, BitsInit, IntInit, StringInit, DefInit,
+                  ListInit, DagInit, VarBitInit, VarInit, BinOpInit, UnOpInit,
+                  TernOpInit, UnsetInit, TypedInit>(C, P);
 }
-
-} // namespace
-
-template<>
-void Component<py::enum_<BindInit::InitKind>>::define(py::enum_<BindInit::InitKind> &Kind) {
-  Kind.value("IK_First",                BindInit::InitKind::IK_First)
-      .value("IK_FirstTypedInit",       BindInit::InitKind::IK_FirstTypedInit)
-      .value("IK_BitInit",              BindInit::InitKind::IK_BitInit)
-      .value("IK_BitsInit",             BindInit::InitKind::IK_BitsInit)
-      .value("IK_DagInit",              BindInit::InitKind::IK_DagInit)
-      .value("IK_DefInit",              BindInit::InitKind::IK_DefInit)
-      .value("IK_FieldInit",            BindInit::InitKind::IK_FieldInit)
-      .value("IK_IntInit",              BindInit::InitKind::IK_IntInit)
-      .value("IK_ListInit",             BindInit::InitKind::IK_ListInit)
-      .value("IK_FirstOpInit",          BindInit::InitKind::IK_FirstOpInit)
-      .value("IK_BinOpInit",            BindInit::InitKind::IK_BinOpInit)
-      .value("IK_TernOpInit",           BindInit::InitKind::IK_TernOpInit)
-      .value("IK_UnOpInit",             BindInit::InitKind::IK_UnOpInit)
-      .value("IK_LastOpInit",           BindInit::InitKind::IK_LastOpInit)
-      .value("IK_CondOpInit",           BindInit::InitKind::IK_CondOpInit)
-      .value("IK_FoldOpInit",           BindInit::InitKind::IK_FoldOpInit)
-      .value("IK_IsAOpInit",            BindInit::InitKind::IK_IsAOpInit)
-      .value("IK_ExistsOpInit",         BindInit::InitKind::IK_ExistsOpInit)
-      .value("IK_AnonymousNameInit",    BindInit::InitKind::IK_AnonymousNameInit)
-      .value("IK_StringInit",           BindInit::InitKind::IK_StringInit)
-      .value("IK_VarInit",              BindInit::InitKind::IK_VarInit)
-      // .value("IK_VarListElementInit",   BindInit::InitKind::IK_VarListElementInit)
-      .value("IK_VarBitInit",           BindInit::InitKind::IK_VarBitInit)
-      .value("IK_VarDefInit",           BindInit::InitKind::IK_VarDefInit)
-      .value("IK_LastTypedInit",        BindInit::InitKind::IK_LastTypedInit)
-      .value("IK_UnsetInit",            BindInit::InitKind::IK_UnsetInit)
-      //.value("IK_ArgumentInit",         BindInit::InitKind::IK_ArgumentInit)
-    ;
-}
-
-template<>
-void Component<py::enum_<BindUnOpInit::UnaryOp>>::define(py::enum_<BindUnOpInit::UnaryOp> &Kind) {
-  /*
-  TOLOWER , TOUPPER , CAST , NOT ,
-  HEAD , TAIL , SIZE , EMPTY ,
-  GETDAGOP , LOG2 , REPR , LISTFLATTEN ,
-  INITIALIZED
-  */
-  Kind.value("CAST", BindUnOpInit::CAST)
-      .value("NOT", BindUnOpInit::NOT)
-      .value("HEAD", BindUnOpInit::HEAD)
-      .value("TAIL", BindUnOpInit::TAIL)
-      .value("SIZE", BindUnOpInit::SIZE)
-      .value("EMPTY", BindUnOpInit::EMPTY)
-      .value("GETDAGOP", BindUnOpInit::GETDAGOP);
-}
-
-template<>
-void Component<py::enum_<BindBinOpInit::BinaryOp>>::define(py::enum_<BindBinOpInit::BinaryOp> &Kind) {
-  Kind.value("ADD", BindBinOpInit::ADD)
-      .value("SUB", BindBinOpInit::SUB)
-      .value("MUL", BindBinOpInit::MUL)
-      //.value("DIV", BindBinOpInit::DIV)
-      .value("OR", BindBinOpInit::OR)
-      .value("AND", BindBinOpInit::AND)
-      .value("XOR", BindBinOpInit::XOR)
-      .value("SHL", BindBinOpInit::SHL)
-      .value("SRA", BindBinOpInit::SRA)
-      .value("SRL", BindBinOpInit::SRL)
-      .value("LISTCONCAT", BindBinOpInit::LISTCONCAT)
-      //.value("LISTSLICE", BindBinOpInit::LISTSLICE)
-      //.value("RANGEC", BindBinOpInit::RANGEC)
-      .value("STRCONCAT", BindBinOpInit::STRCONCAT)
-      .value("EQ", BindBinOpInit::EQ)
-      .value("NE", BindBinOpInit::NE)
-      .value("LT", BindBinOpInit::LT)
-      .value("LE", BindBinOpInit::LE)
-      .value("GT", BindBinOpInit::GT)
-      .value("GE", BindBinOpInit::GE)
-      //.value("GETDAGARG", BindBinOpInit::GETDAGARG)
-      //.value("GETDAGNAME", BindBinOpInit::GETDAGNAME)
-      //.value("GETDAGOP", BindBinOpInit::GETDAGOP)
-    ;
-}
-
-template<>
-void Component<py::enum_<llvm::StringInit::StringFormat>>::define(py::enum_<llvm::StringInit::StringFormat> &Cls) {
-  Cls.value("SF_String", StringInit::StringFormat::SF_String)
-     .value("SF_Code", StringInit::StringFormat::SF_Code);
-}
-
-template<>
-void Component<py::class_<llvm::Init>>::define(py::class_<llvm::Init> &Cls) {
-    Cls.def("getAsString", &llvm::Init::getAsString)
-      .def("isConcrete", &llvm::Init::isConcrete)
-      .def("getBit", &llvm::Init::getBit)
-      .def("getKind", &llvm::Init::getKind)
-    ;
-}
-
-template<>
-void Component<py::class_<llvm::TypedInit, llvm::Init>>::define(py::class_<llvm::TypedInit, llvm::Init> &Cls) {
-    Cls.def_static("classof", &llvm::TypedInit::classof)
-      .def("getType", &llvm::TypedInit::getType, py::return_value_policy::reference)
-    ;
-}
-
-template<>
-void Component<py::class_<llvm::UnsetInit, llvm::Init>>::define(py::class_<llvm::UnsetInit, llvm::Init> &Cls) {
-    Cls.def("getAsString", &llvm::UnsetInit::getAsString)
-    ;
-}
-
-template<>
-void Component<py::class_<llvm::OpInit, llvm::TypedInit>>::define(py::class_<llvm::OpInit, llvm::TypedInit> &Cls) {
-    Cls.def("getNumOperands", &llvm::OpInit::getNumOperands);
-}
-
-template<>
-void Component<py::class_<llvm::BinOpInit, llvm::OpInit>>::define(py::class_<llvm::BinOpInit, llvm::OpInit> &Cls) {
-    Cls.def("getOpcode", &llvm::BinOpInit::getOpcode);
-    Cls.def("getLHS", &llvm::BinOpInit::getLHS, py::return_value_policy::reference);
-    Cls.def("getRHS", &llvm::BinOpInit::getRHS, py::return_value_policy::reference);
-}
-
-template<>
-void Component<py::class_<llvm::UnOpInit, llvm::OpInit>>::define(py::class_<llvm::UnOpInit, llvm::OpInit> &Cls) {
-  Cls.def("getOpcode", &llvm::UnOpInit::getOpcode);
-  Cls.def("getOperand", py::overload_cast<>(&llvm::UnOpInit::getOperand, py::const_), py::return_value_policy::reference);
-}
-
-template<>
-void Component<py::class_<llvm::TernOpInit, llvm::OpInit>>::define(py::class_<llvm::TernOpInit, llvm::OpInit> &Cls) {
-  Cls.def("getOpcode", &llvm::TernOpInit::getOpcode);
-  Cls.def("getLHS", &llvm::TernOpInit::getLHS, py::return_value_policy::reference);
-  Cls.def("getRHS", &llvm::TernOpInit::getRHS, py::return_value_policy::reference);
-  Cls.def("getMHS", &llvm::TernOpInit::getMHS, py::return_value_policy::reference);
-}
-
-template<>
-void Component<py::class_<llvm::StringInit, llvm::TypedInit>>::define(py::class_<llvm::StringInit, llvm::TypedInit> &Cls) {
-    Cls.def("getValue", &getValue)
-      .def("getAsString", &getAsString)
-      .def("getAsUnquotedString", &getAsUnquotedString)
-      .def("isConcrete", &llvm::StringInit::isConcrete)
-      .def("getFormat", &llvm::StringInit::getFormat)
-    ;
-}
-
-template<>
-void Component<py::class_<llvm::BitInit, llvm::TypedInit>>::define(py::class_<llvm::BitInit, llvm::TypedInit> &Cls) {
-  Cls.def("getValue",    &llvm::BitInit::getValue)
-     .def("getBit",      &llvm::BitInit::getBit, py::return_value_policy::reference)
-     .def("isConcrete",  &llvm::BitInit::isConcrete)
-     .def("getAsString", &llvm::BitInit::getAsString)
-    ;
-}
-
-template<>
-void Component<py::class_<llvm::BitsInit, llvm::TypedInit>>::define(py::class_<llvm::BitsInit, llvm::TypedInit> &Cls){
-   Cls.def("getBit",        &llvm::BitsInit::getBit, py::return_value_policy::reference)
-      .def("isConcrete",    &llvm::BitsInit::isConcrete)
-      .def("getAsString",   &llvm::BitsInit::getAsString)
-      .def("getNumBits",    &llvm::BitsInit::getNumBits)
-      .def("isComplete",    &llvm::BitsInit::isComplete)
-      .def("allInComplete", &llvm::BitsInit::allInComplete)
-    ;
-}
-
-template<>
-void Component<py::class_<llvm::DefInit, llvm::TypedInit>>::define(py::class_<llvm::DefInit, llvm::TypedInit> &Cls) {
-  Cls.def("isConcrete",    &llvm::DefInit::isConcrete)
-      .def("getAsString",   &llvm::DefInit::getAsString)
-      .def("getDef",        &llvm::DefInit::getDef, py::return_value_policy::reference)
-    ;
-}
-
-template<>
-void Component<py::class_<llvm::ListInit, llvm::TypedInit>>::define(py::class_<llvm::ListInit, llvm::TypedInit> &Cls) {
-  Cls.def("getElement",         &llvm::ListInit::getElement)
-      .def("getElementType",     &llvm::ListInit::getElementType, py::return_value_policy::reference)
-      .def("getElementAsRecord", &llvm::ListInit::getElementAsRecord, py::return_value_policy::reference)
-      .def("isConcrete",         &llvm::ListInit::isConcrete)
-      .def("getAsString",        &llvm::ListInit::getAsString)
-      .def("isComplete",         &llvm::ListInit::isComplete)
-      .def("size",               &llvm::ListInit::size)
-      .def("empty",              &llvm::ListInit::empty)
-      .def("getBit",             &llvm::ListInit::getBit)
-      .def("getValues",          [](ListInit &Self){return Self.getValues().vec();})
-    ;
-}
-
-template<>
-void Component<py::class_<llvm::IntInit, llvm::TypedInit>>::define(py::class_<llvm::IntInit, llvm::TypedInit> &Cls) {
-  Cls.def_static("get",
-          [](RecordKeeper &RK, int64_t Value) { return llvm::IntInit::get(RK, Value); },
-          py::return_value_policy::reference, py::arg("RK"), py::arg("Value"));
-  Cls.def("getValue",    &llvm::IntInit::getValue)
-      .def("getAsString", &llvm::IntInit::getAsString)
-      .def("isConcrete",  &llvm::IntInit::isConcrete)
-      .def("getBit", &llvm::IntInit::getBit, py::return_value_policy::reference)
-    ;
-}
-
-template<>
-void Component<py::class_<llvm::DagInit, llvm::TypedInit>>::define(py::class_<llvm::DagInit, llvm::TypedInit> &Cls) {
-  Cls.def("getOperator", &llvm::DagInit::getOperator, py::return_value_policy::reference)
-    .def("getName", &llvm::DagInit::getName, py::return_value_policy::reference)
-    .def("getNameStr", [](DagInit &Self){return Self.getNameStr().str();})
-    .def("getNumArgs", &llvm::DagInit::getNumArgs)
-    .def("getArg", &llvm::DagInit::getArg, py::return_value_policy::reference)
-    .def("getArgName", &llvm::DagInit::getArgName)
-    .def("getArgs", [](DagInit &Self){return Self.getArgs().vec();})
-    .def("getArgNames", [](DagInit &Self){return Self.getArgNames().vec();})
-    ;
-}
-
-template<>
-void Component<py::class_<llvm::VarInit, llvm::TypedInit>>::define(py::class_<llvm::VarInit, llvm::TypedInit> &Cls) {
-  Cls.def("getName", [](VarInit &Self){return Self.getName().str();})
-    .def("getNameInit", &llvm::VarInit::getNameInit, py::return_value_policy::reference)
-    .def("getNameInitAsString", &llvm::VarInit::getNameInitAsString)
-    .def("getAsString", &llvm::VarInit::getAsString)
-    ;
-}
-
-template<>
-void Component<py::class_<llvm::VarBitInit, llvm::TypedInit>>::define(py::class_<llvm::VarBitInit, llvm::TypedInit> &Cls) {
-  Cls.def("getBitVar", &llvm::VarBitInit::getBitVar, py::return_value_policy::reference)
-     .def("getBitNum", &llvm::VarBitInit::getBitNum)
-     .def("getAsString", &llvm::VarBitInit::getAsString)
-    ;
-}
-
-static void defOtherInit(py::module &M) {
-
-    // StringInit
-    py::enum_<StringInit::StringFormat>(M, "StringFormat")
+void bindInit(py::module_ &M) {
+  using Kind = decltype(std::declval<Init>().getKind());
+  py::enum_<Kind>(M, "InitKind")
+      .value("IK_First", Kind::IK_First)
+      .value("IK_FirstTypedInit", Kind::IK_FirstTypedInit)
+      .value("IK_BitInit", Kind::IK_BitInit)
+      .value("IK_BitsInit", Kind::IK_BitsInit)
+      .value("IK_DagInit", Kind::IK_DagInit)
+      .value("IK_DefInit", Kind::IK_DefInit)
+      .value("IK_FieldInit", Kind::IK_FieldInit)
+      .value("IK_IntInit", Kind::IK_IntInit)
+      .value("IK_ListInit", Kind::IK_ListInit)
+      .value("IK_FirstOpInit", Kind::IK_FirstOpInit)
+      .value("IK_BinOpInit", Kind::IK_BinOpInit)
+      .value("IK_TernOpInit", Kind::IK_TernOpInit)
+      .value("IK_UnOpInit", Kind::IK_UnOpInit)
+      .value("IK_LastOpInit", Kind::IK_LastOpInit)
+      .value("IK_CondOpInit", Kind::IK_CondOpInit)
+      .value("IK_FoldOpInit", Kind::IK_FoldOpInit)
+      .value("IK_IsAOpInit", Kind::IK_IsAOpInit)
+      .value("IK_ExistsOpInit", Kind::IK_ExistsOpInit)
+      .value("IK_AnonymousNameInit", Kind::IK_AnonymousNameInit)
+      .value("IK_StringInit", Kind::IK_StringInit)
+      .value("IK_VarInit", Kind::IK_VarInit)
+      .value("IK_VarBitInit", Kind::IK_VarBitInit)
+      .value("IK_VarDefInit", Kind::IK_VarDefInit)
+      .value("IK_LastTypedInit", Kind::IK_LastTypedInit)
+      .value("IK_UnsetInit", Kind::IK_UnsetInit);
+  py::enum_<UnOpInit::UnaryOp>(M, "UnaryOp")
+      .value("CAST", UnOpInit::CAST)
+      .value("NOT", UnOpInit::NOT)
+      .value("HEAD", UnOpInit::HEAD)
+      .value("TAIL", UnOpInit::TAIL)
+      .value("SIZE", UnOpInit::SIZE)
+      .value("EMPTY", UnOpInit::EMPTY)
+      .value("GETDAGOP", UnOpInit::GETDAGOP);
+  py::enum_<BinOpInit::BinaryOp>(M, "BinaryOp")
+      .value("ADD", BinOpInit::ADD)
+      .value("SUB", BinOpInit::SUB)
+      .value("MUL", BinOpInit::MUL)
+      .value("OR", BinOpInit::OR)
+      .value("AND", BinOpInit::AND)
+      .value("XOR", BinOpInit::XOR)
+      .value("SHL", BinOpInit::SHL)
+      .value("SRA", BinOpInit::SRA)
+      .value("SRL", BinOpInit::SRL)
+      .value("LISTCONCAT", BinOpInit::LISTCONCAT)
+      .value("STRCONCAT", BinOpInit::STRCONCAT)
+      .value("EQ", BinOpInit::EQ)
+      .value("NE", BinOpInit::NE)
+      .value("LT", BinOpInit::LT)
+      .value("LE", BinOpInit::LE)
+      .value("GT", BinOpInit::GT)
+      .value("GE", BinOpInit::GE);
+  py::enum_<StringInit::StringFormat>(M, "StringFormat")
       .value("SF_String", StringInit::StringFormat::SF_String)
-      .value("SF_Code", StringInit::StringFormat::SF_Code)
-    ;
+      .value("SF_Code", StringInit::StringFormat::SF_Code);
+  py::class_<View<Init>>(M, "Init")
+      .def("getAsString", [](View<Init> V) { return V->getAsString(); })
+      .def("isConcrete", [](View<Init> V) { return V->isConcrete(); })
+      .def("getKind", [](View<Init> V) { return V->getKind(); })
+      .def("getBit", [](View<Init> V, unsigned I) {
+        if (auto *Bits = dyn_cast<BitsInit>(V.Ptr)) {
+          if (I >= Bits->getNumBits())
+            throw py::index_error();
+        } else if (isa<IntInit>(V.Ptr)) {
+          if (I >= 64)
+            throw py::index_error();
+        } else if (isa<BitInit>(V.Ptr)) {
+          if (I)
+            throw py::index_error();
+        } else if (!isa<UnsetInit>(V.Ptr))
+          throw py::type_error("Expected bit, bits or int");
+        return wrap(V.Ctx, V->getBit(I));
+      });
+  py::class_<View<TypedInit>, View<Init>>(M, "TypedInit")
+      .def_static("classof", [](View<Init> V) { return isa<TypedInit>(V.Ptr); })
+      .def("getType",
+           [](View<TypedInit> V) { return wrap(V.Ctx, V->getType()); });
+  py::class_<View<UnsetInit>, View<Init>>(M, "UnsetInit");
+  py::class_<View<BitInit>, View<TypedInit>>(M, "BitInit")
+      .def("getValue", [](View<BitInit> V) { return V->getValue(); });
+  py::class_<View<BitsInit>, View<TypedInit>>(M, "BitsInit")
+      .def("getNumBits", [](View<BitsInit> V) { return V->getNumBits(); })
+      .def("isComplete", [](View<BitsInit> V) { return V->isComplete(); })
+      .def("allInComplete",
+           [](View<BitsInit> V) { return V->allInComplete(); });
+  py::class_<View<IntInit>, View<TypedInit>>(M, "IntInit")
+      .def_static(
+          "get",
+          [](Owner C, int64_t Value) {
+            return wrap(C, IntInit::get(C->Records, Value));
+          },
+          py::arg("RK").none(false), py::arg("Value"))
+      .def("getValue", [](View<IntInit> V) { return V->getValue(); });
+  py::class_<View<StringInit>, View<TypedInit>>(M, "StringInit")
+      .def("getValue", [](View<StringInit> V) { return V->getValue().str(); })
+      .def("getFormat", [](View<StringInit> V) { return V->getFormat(); })
+      .def("getAsUnquotedString",
+           [](View<StringInit> V) { return V->getAsUnquotedString(); });
+  py::class_<View<DefInit>, View<TypedInit>>(M, "DefInit")
+      .def("getDef", [](View<DefInit> V) { return wrap(V.Ctx, V->getDef()); });
+  py::class_<View<VarInit>, View<TypedInit>>(M, "VarInit")
+      .def("getName", [](View<VarInit> V) { return V->getName().str(); })
+      .def("getNameInit",
+           [](View<VarInit> V) { return wrap(V.Ctx, V->getNameInit()); })
+      .def("getNameInitAsString",
+           [](View<VarInit> V) { return V->getNameInitAsString(); });
+  py::class_<View<VarBitInit>, View<TypedInit>>(M, "VarBitInit")
+      .def("getBitVar",
+           [](View<VarBitInit> V) { return wrap(V.Ctx, V->getBitVar()); })
+      .def("getBitNum", [](View<VarBitInit> V) { return V->getBitNum(); });
+  using List = View<ListInit>;
+  py::class_<List, View<TypedInit>>(M, "ListInit")
+      .def("size", [](List V) { return V->size(); })
+      .def("empty", [](List V) { return V->empty(); })
+      .def("isComplete", [](List V) { return V->isComplete(); })
+      .def("getElementType",
+           [](List V) { return wrap(V.Ctx, V->getElementType()); })
+      .def("getElement",
+           [](List V, unsigned I) {
+             if (I >= V->size())
+               throw py::index_error();
+             return wrap(V.Ctx, V->getElement(I));
+           })
+      .def("getElementAsRecord",
+           [](List V, unsigned I) {
+             if (I >= V->size())
+               throw py::index_error();
+             auto *D = dyn_cast<DefInit>(V->getElement(I));
+             if (!D)
+               throw py::type_error();
+             return wrap(V.Ctx, D->getDef());
+           })
+      .def("getValues", [](List V) {
+        InitVector Out;
+        for (unsigned I = 0; I < V->size(); ++I)
+          Out.push_back(wrap(V.Ctx, V->getElement(I)));
+        return Out;
+      });
+  using Dag = View<DagInit>;
+  py::class_<Dag, View<TypedInit>>(M, "DagInit")
+      .def("getOperator", [](Dag V) { return wrap(V.Ctx, V->getOperator()); })
+      .def("getName", [](Dag V) { return wrap(V.Ctx, V->getName()); })
+      .def("getNameStr", [](Dag V) { return V->getNameStr().str(); })
+      .def("getNumArgs", [](Dag V) { return V->getNumArgs(); })
+      .def("getArg",
+           [](Dag V, unsigned I) {
+             if (I >= V->getNumArgs())
+               throw py::index_error();
+             return wrap(V.Ctx, V->getArg(I));
+           })
+      .def("getArgName",
+           [](Dag V, unsigned I) {
+             if (I >= V->getNumArgs())
+               throw py::index_error();
+             return wrap(V.Ctx, V->getArgName(I));
+           })
+      .def("getArgs",
+           [](Dag V) {
+             InitVector Out;
+             for (auto *P : V->getArgs())
+               Out.push_back(wrap(V.Ctx, P));
+             return Out;
+           })
+      .def("getArgNames", [](Dag V) {
+        StringInitVector Out;
+        for (auto *P : V->getArgNames())
+          Out.push_back(wrap(V.Ctx, P));
+        return Out;
+      });
+  py::class_<View<OpInit>, View<TypedInit>>(M, "OpInit")
+      .def("getNumOperands", [](View<OpInit> V) {
+        return isa<UnOpInit>(V.Ptr) ? 1 : isa<BinOpInit>(V.Ptr) ? 2 : 3;
+      });
+  py::class_<View<BinOpInit>, View<OpInit>>(M, "BinOpInit")
+      .def("getOpcode", [](View<BinOpInit> V) { return V->getOpcode(); })
+      .def("getLHS", [](View<BinOpInit> V) { return wrap(V.Ctx, V->getLHS()); })
+      .def("getRHS",
+           [](View<BinOpInit> V) { return wrap(V.Ctx, V->getRHS()); });
+  py::class_<View<UnOpInit>, View<OpInit>>(M, "UnOpInit")
+      .def("getOpcode", [](View<UnOpInit> V) { return V->getOpcode(); })
+      .def("getOperand",
+           [](View<UnOpInit> V) { return wrap(V.Ctx, V->getOperand()); });
+  py::class_<View<TernOpInit>, View<OpInit>>(M, "TernOpInit")
+      .def("getOpcode", [](View<TernOpInit> V) { return V->getOpcode(); })
+      .def("getLHS",
+           [](View<TernOpInit> V) { return wrap(V.Ctx, V->getLHS()); })
+      .def("getMHS",
+           [](View<TernOpInit> V) { return wrap(V.Ctx, V->getMHS()); })
+      .def("getRHS",
+           [](View<TernOpInit> V) { return wrap(V.Ctx, V->getRHS()); });
 }
+} // namespace tg
